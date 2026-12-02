@@ -916,13 +916,521 @@
   <!-- Toast de Feedback -->
   <div id="toast" class="fixed bottom-5 right-4 z-50 hidden max-w-sm bg-slate-900 border border-emerald-500/50 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl"></div>
 
-  <!-- ================= JAVASCRIPT COMPLETO (v7) ================= -->
+  <!-- ================= JAVASCRIPT COMPLETO (v7.5) ================= -->
   <script>
     // Chave permanente definitiva (não alterar em futuras atualizações para manter integridade contínua)
     const STORAGE_KEY = 'gf_kleison_v7';
-    const SCHEMA_VERSION = 4;
+    const SCHEMA_VERSION = 5;
     const LEGACY_KEYS = ['gf_kleison_v6', 'gf_kleison_v5', 'gf_kleison_v4', 'gf_kleison_v3', 'gf_kleison_v2', 'gf_kleison_v1'];
-// ... existing code ... -->
+
+    const CYCLES = [
+      { key: 'Nov/26', year: 2026, month: 11, label: 'Novembro/26' },
+      { key: 'Dez/26', year: 2026, month: 12, label: 'Dezembro/26' },
+      { key: 'Jan/27', year: 2027, month: 1,  label: 'Janeiro/27' },
+      { key: 'Fev/27', year: 2027, month: 2,  label: 'Fevereiro/27' },
+      { key: 'Mar/27', year: 2027, month: 3,  label: 'Março/27' },
+      { key: 'Abr/27', year: 2027, month: 4,  label: 'Abril/27' },
+      { key: 'Mai/27', year: 2027, month: 5,  label: 'Maio/27' },
+      { key: 'Jun/27', year: 2027, month: 6,  label: 'Junho/27' },
+      { key: 'Jul/27', year: 2027, month: 7,  label: 'Julho/27' },
+      { key: 'Ago/27', year: 2027, month: 8,  label: 'Agosto/27' },
+      { key: 'Set/27', year: 2027, month: 9,  label: 'Setembro/27' },
+      { key: 'Out/27', year: 2027, month: 10, label: 'Outubro/27' },
+      { key: 'Nov/27', year: 2027, month: 11, label: 'Novembro/27' },
+      { key: 'Dez/27', year: 2027, month: 12, label: 'Dezembro/27' }
+    ];
+
+    const CATEGORY_CAPS = {
+      'Alimentação': 1200.00,
+      'Compras & Variedades': 1300.00,
+      'Transporte': 600.00,
+      'Viagens & Lazer': 600.00,
+      'Educação': 400.00,
+      'Saúde & Cuidados': 100.00,
+      'Pets': 50.00,
+      'Assinaturas & Serviços': 50.00
+    };
+
+    const FAMILIARES_LIST = [
+      'Camila', 'Débora', 'Felipe', 'France', 'Geovana', 'Jordan', 'Rafael', 'Ruberlane', 'Yasmin'
+    ];
+
+    const CARDS_LIST = ['Mercado Pago', 'Inter', 'Nubank'];
+
+    const NOV_CLOSED_CARDS = {
+      'Mercado Pago': 1404.44,
+      'Inter': 745.37,
+      'Nubank': 654.18
+    };
+
+    // Base oficial dos 119 lançamentos reais da planilha Gestão Financeira Pessoal
+    const SEED_REAL = [
+      [1,"2026-12-01","Cartão de Crédito","Mercado Pago",105.12,"Próprio","Shopee Bicicleta - Parc 4/5 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Mercado Pago)","Dez/26","4/5",0],
+      [2,"2026-12-01","Cartão de Crédito","Mercado Pago",275.08,"Próprio","JIM.COM MAAH ACOS LTDA - Parc 3/3 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Mercado Pago)","Dez/26","3/3",0],
+      [3,"2026-12-01","Cartão de Crédito","Mercado Pago",19.99,"Familiar: Geovana","TORRA TORRA - Parc 2/2 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Mercado Pago)","Dez/26","2/2",0],
+      [4,"2026-12-01","Cartão de Crédito","Mercado Pago",48.76,"Familiar: Geovana","GARRA DA GATA - Parc 2/2 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Mercado Pago)","Dez/26","2/2",0],
+      [5,"2026-12-01","Cartão de Crédito","Mercado Pago",27.41,"Familiar: Geovana","MP*MODAPRAIA - Parc 2/2 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Mercado Pago)","Dez/26","2/2",0],
+      [6,"2026-12-01","Cartão de Crédito","Mercado Pago",126.39,"Próprio","Mercado Livre - Parc 2/3 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Mercado Pago)","Dez/26","2/3",0],
+      [7,"2026-12-01","Cartão de Crédito","Mercado Pago",199.93,"Próprio","Inforcell - Parc 12/15 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Mercado Pago)","Dez/26","12/15",0],
+      [8,"2026-12-01","Cartão de Crédito","Mercado Pago",292.12,"Próprio","Azul Linhas - Parc 6/6 (Dez/26)","Viagens & Lazer","Fatura Dez/26 (Mercado Pago)","Dez/26","6/6",0],
+      [9,"2026-12-01","Cartão de Crédito","Mercado Pago",149.33,"Próprio","Decolar - Parc 6/6 (Dez/26)","Viagens & Lazer","Fatura Dez/26 (Mercado Pago)","Dez/26","6/6",0],
+      [10,"2026-12-01","Cartão de Crédito","Mercado Pago",116.29,"Próprio","Mercado Livre - Parc 2/12 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Mercado Pago)","Dez/26","2/12",0],
+      [11,"2026-12-01","Cartão de Crédito","Mercado Pago",382.8,"Próprio","PIRAKAIA COZINHA AMAZ (Dez/26)","Alimentação","Fatura Dez/26 (Mercado Pago)","Dez/26","À vista",0],
+      [12,"2026-12-01","Cartão de Crédito","Mercado Pago",106.38,"Próprio","JIM.COM LUCAS CHAGAS LEIT (Dez/26)","Compras & Variedades","Fatura Dez/26 (Mercado Pago)","Dez/26","À vista",0],
+      [13,"2026-12-01","Cartão de Crédito","Mercado Pago",24.99,"Próprio","Google One (Dez/26)","Assinaturas & Serviços","Fatura Dez/26 (Mercado Pago)","Dez/26","À vista",0],
+      [14,"2026-12-01","Cartão de Crédito","Inter",253.63,"Familiar: Jordan","JIM.COM* JAMILA MARTIN - Parc 3/4 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Inter)","Dez/26","3/4",0],
+      [15,"2026-12-01","Cartão de Crédito","Inter",94.75,"Familiar: Camila","SHALOM FESTAS - Parc 2/2 (Dez/26)","Viagens & Lazer","Fatura Dez/26 (Inter)","Dez/26","2/2",0],
+      [16,"2026-12-01","Cartão de Crédito","Inter",207.12,"Familiar: Camila","CASH GRANDE CIRCULAR - Parc 2/3 (Dez/26)","Alimentação","Fatura Dez/26 (Inter)","Dez/26","2/3",0],
+      [17,"2026-12-01","Cartão de Crédito","Inter",232,"Familiar: Camila","JIM COM SILVIA MELO - Parc 2/5 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Inter)","Dez/26","2/5",0],
+      [18,"2026-12-01","Cartão de Crédito","Inter",126.98,"Próprio","SHALOM FESTAS - Parc 2/2 (Dez/26)","Viagens & Lazer","Fatura Dez/26 (Inter)","Dez/26","2/2",0],
+      [19,"2026-12-01","Cartão de Crédito","Inter",60,"Familiar: Camila","MP *EDUARDOGUERRA - Parc 2/2 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Inter)","Dez/26","2/2",0],
+      [20,"2026-12-01","Cartão de Crédito","Inter",30.55,"Familiar: France","Comepi - Parc 2/3 (Dez/26)","Saúde & Cuidados","Fatura Dez/26 (Inter)","Dez/26","2/3",0],
+      [21,"2026-12-01","Cartão de Crédito","Inter",101.24,"Familiar: Geovana","Comepi - Parc 2/3 (Dez/26)","Saúde & Cuidados","Fatura Dez/26 (Inter)","Dez/26","2/3",0],
+      [22,"2026-12-01","Cartão de Crédito","Inter",110.55,"Familiar: Débora","Comepi - Parc 2/3 (Dez/26)","Saúde & Cuidados","Fatura Dez/26 (Inter)","Dez/26","2/3",0],
+      [23,"2026-12-01","Cartão de Crédito","Inter",46.66,"Familiar: Geovana","098 AM MANAUS - Parc 2/3 (Dez/26)","Transporte","Fatura Dez/26 (Inter)","Dez/26","2/3",0],
+      [24,"2026-12-01","Cartão de Crédito","Inter",140.77,"Familiar: Rafael","MELO DISTRIBUIDORA - Parc 2/3 (Dez/26)","Alimentação","Fatura Dez/26 (Inter)","Dez/26","2/3",0],
+      [25,"2026-12-01","Cartão de Crédito","Inter",106.56,"Familiar: Felipe","Shopee - Parc 9/9 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Inter)","Dez/26","9/9",0],
+      [26,"2026-12-01","Cartão de Crédito","Inter",285.69,"Próprio","Infocell - Parc 12/14 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Inter)","Dez/26","12/14",0],
+      [27,"2026-12-01","Cartão de Crédito","Inter",289.9,"Familiar: Ruberlane","Ramsons - Parc 6/10 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Inter)","Dez/26","6/10",0],
+      [28,"2026-12-01","Cartão de Crédito","Nubank",240.16,"Próprio","Movida Rac - Parc 3/3 (Dez/26)","Transporte","Fatura Dez/26 (Nubank)","Dez/26","3/3",0],
+      [29,"2026-12-01","Cartão de Crédito","Nubank",52.5,"Próprio","Mercado Livre - Parc 2/2 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Nubank)","Dez/26","2/2",0],
+      [30,"2026-12-01","Cartão de Crédito","Nubank",203.27,"Próprio","Shopee - Parc 10/12 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Nubank)","Dez/26","10/12",0],
+      [31,"2026-12-01","Cartão de Crédito","Nubank",158.25,"Próprio","Ramsons - Parc 5/12 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Nubank)","Dez/26","5/12",0],
+      [32,"2026-11-10","Cartão de Crédito","Inter",22.95,"Familiar: France","DL *UberRides (10/11)","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [33,"2026-11-09","Cartão de Crédito","Inter",13.94,"Familiar: France","DL UberRides Sao Paulo BRA (09/11)","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [34,"2026-11-09","Cartão de Crédito","Inter",16.94,"Familiar: France","DL UberRides Sao Paulo BRA (09/11)","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [35,"2026-11-01","Débito / Pix","Conta Corrente",11,"Próprio","Café da manhã (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [36,"2026-12-01","Cartão de Crédito","Inter",18.94,"Familiar: France","Uber (Dez/26)","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [37,"2026-11-11","Cartão de Crédito","Inter",7.93,"Próprio","Uber 11/11 - Dez/26","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [38,"2026-11-11","Cartão de Crédito","Inter",7.95,"Próprio","Uber 11/11 - Dez/26","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [39,"2026-11-11","Cartão de Crédito","Inter",11.94,"Próprio","Uber 11/11 - Dez/26","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [40,"2026-11-12","Cartão de Crédito","Inter",8.95,"Próprio","Uber 12/11 - Dez/26","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [41,"2026-11-12","Cartão de Crédito","Inter",13.98,"Próprio","Uber 12/11 - Dez/26","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [42,"2026-12-01","Cartão de Crédito","Inter",18.93,"Familiar: France","Uber (Dez/26)","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [43,"2026-12-01","Cartão de Crédito","Inter",6.48,"Próprio","Uber (Dez/26)","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [44,"2026-12-01","Cartão de Crédito","Nubank",567.11,"Próprio","Vitória Superatacado (Dez/26)","Alimentação","Fatura Dez/26 (Nubank)","Dez/26","À vista",0],
+      [45,"2026-11-01","Débito / Pix","Conta Corrente",28,"Próprio","Café da Manhã (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [46,"2026-12-01","Cartão de Crédito","Nubank",265.7,"Próprio","Posto de Gasolina (Dez/26)","Transporte","Fatura Dez/26 (Nubank)","Dez/26","À vista",0],
+      [47,"2026-11-15","Débito / Pix","Conta Corrente",10.24,"Próprio","Mercadinho","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [48,"2026-11-16","Cartão de Crédito","Inter",7.8,"Próprio","99 (16/11)","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [49,"2026-11-16","Cartão de Crédito","Inter",24.3,"Próprio","99 (16/11)","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [50,"2026-11-17","Cartão de Crédito","Mercado Pago",149.61,"Próprio","BMB (Pós-Graduação) - Parc 1/3 (Dez/26)","Educação","Fatura Dez/26 (Mercado Pago)","Dez/26","1/3",0],
+      [51,"2026-11-17","Débito / Pix","Conta Corrente",48.5,"Próprio","Mercadinho (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [52,"2026-11-17","Débito / Pix","Conta Corrente",27.98,"Próprio","Padaria (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [53,"2026-11-16","Débito / Pix","Conta Corrente",17,"Próprio","Estacionamento (Nov/26)","Transporte","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [54,"2026-11-10","Débito / Pix","Conta Corrente",102.1,"Próprio","Drogaria (Nov/26)","Saúde & Cuidados","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [55,"2026-11-10","Débito / Pix","Conta Corrente",28,"Próprio","Mercado (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [56,"2026-11-10","Débito / Pix","Conta Corrente",40,"Próprio","Restaurante (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [57,"2026-11-17","Débito / Pix","Conta Corrente",53.28,"Próprio","iFood (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [58,"2026-11-18","Débito / Pix","Conta Corrente",98.73,"Próprio","Posto (Nov/26)","Transporte","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [59,"2026-11-18","Cartão de Crédito","Inter",19.9,"Familiar: France","99 (18/11)","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [60,"2026-11-19","Débito / Pix","Conta Corrente",5,"Próprio","Água (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [61,"2026-11-19","Débito / Pix","Conta Corrente",15,"Próprio","Estacionamento (Nov/26)","Transporte","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [62,"2026-11-20","Débito / Pix","Conta Corrente",44.08,"Próprio","Padaria (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [63,"2026-11-20","Débito / Pix","Conta Corrente",39.7,"Próprio","Drogaria (Nov/26)","Saúde & Cuidados","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [64,"2026-11-20","Débito / Pix","Conta Corrente",350,"Próprio","Supermercado Nova Era (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [65,"2026-11-20","Cartão de Crédito","Inter",34,"Familiar: Débora","Mini 25 (20/11)","Compras & Variedades","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [66,"2026-11-20","Débito / Pix","Conta Corrente",11,"Próprio","Mercadinho JS (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [67,"2026-11-21","Débito / Pix","Conta Corrente",75.41,"Próprio","Juma Supermercado (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [68,"2026-11-22","Débito / Pix","Conta Corrente",70,"Próprio","Salão de Beleza (Nov/26)","Saúde & Cuidados","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [69,"2026-11-22","Débito / Pix","Conta Corrente",58.94,"Próprio","Supermercado Nova Era (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [70,"2026-11-19","Cartão de Crédito","Inter",65,"Familiar: Débora","C&A - Parc 1/2 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Inter)","Dez/26","1/2",0],
+      [71,"2026-11-21","Cartão de Crédito","Inter",22,"Próprio","Zigpay (Cultura) (Dez/26)","Viagens & Lazer","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [72,"2026-11-22","Cartão de Crédito","Inter",10,"Próprio","Ozildo Cavalcante (Supermercado) (Dez/26)","Alimentação","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [73,"2026-11-22","Cartão de Crédito","Inter",5.9,"Próprio","Seguro Cartão CTP (Dez/26)","Assinaturas & Serviços","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [74,"2026-11-23","Cartão de Crédito","Inter",18.96,"Próprio","DL *UberRides (Dez/26)","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [75,"2026-11-21","Cartão de Crédito","Inter",18.34,"Próprio","ARENA PETROLEO MANAUS BRA (Dez/26)","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [76,"2026-11-21","Cartão de Crédito","Inter",18.33,"Familiar: Débora","ARENA PETROLEO MANAUS BRA (Dez/26)","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [77,"2026-11-21","Cartão de Crédito","Inter",18.33,"Familiar: Geovana","ARENA PETROLEO MANAUS BRA (Dez/26)","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [78,"2026-11-24","Débito / Pix","Conta Corrente",92,"Próprio","Supermercado 2 Irmãos (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [79,"2026-11-26","Cartão de Crédito","Inter",28.47,"Próprio","JS da Silva Loja de Co (Supermercado) (Dez/26)","Alimentação","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [80,"2026-11-26","Cartão de Crédito","Inter",22.97,"Familiar: Yasmin","99Food *Churrascaria A (Rateio 1/3) (Dez/26)","Alimentação","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [81,"2026-11-26","Cartão de Crédito","Inter",22.97,"Familiar: Geovana","99Food *Churrascaria A (Rateio 1/3) (Dez/26)","Alimentação","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [82,"2026-11-26","Cartão de Crédito","Inter",22.96,"Familiar: France","99Food *Churrascaria A (Rateio 1/3) (Dez/26)","Alimentação","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [83,"2026-11-26","Cartão de Crédito","Mercado Pago",5,"Familiar: Geovana","Ezequiel Freitas (Rateio 1/2) (Dez/26)","Compras & Variedades","Fatura Dez/26 (Mercado Pago)","Dez/26","À vista",0],
+      [84,"2026-11-26","Cartão de Crédito","Mercado Pago",5,"Familiar: France","Ezequiel Freitas (Rateio 1/2) (Dez/26)","Compras & Variedades","Fatura Dez/26 (Mercado Pago)","Dez/26","À vista",0],
+      [85,"2026-11-26","Cartão de Crédito","Mercado Pago",26,"Familiar: Geovana","Ezequiel Freitas (Rateio 1/2) (Dez/26)","Compras & Variedades","Fatura Dez/26 (Mercado Pago)","Dez/26","À vista",0],
+      [86,"2026-11-26","Cartão de Crédito","Mercado Pago",26,"Familiar: France","Ezequiel Freitas (Rateio 1/2) (Dez/26)","Compras & Variedades","Fatura Dez/26 (Mercado Pago)","Dez/26","À vista",0],
+      [87,"2026-11-30","Débito / Pix","Conta Corrente",11.49,"Próprio","Js Da Silva Loja De Co (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [88,"2026-11-30","Débito / Pix","Conta Corrente",69.65,"Próprio","iFood (Pix QR Code) (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [89,"2026-11-30","Débito / Pix","Conta Corrente",35.88,"Próprio","Rosilana Ferreira Sodré (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [90,"2026-11-30","Débito / Pix","Conta Corrente",25,"Próprio","Ezequiel Freitas (Débito 1) (Nov/26)","Compras & Variedades","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [91,"2026-11-30","Débito / Pix","Conta Corrente",20,"Próprio","Ezequiel Freitas (Débito 2) (Nov/26)","Compras & Variedades","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [92,"2026-11-30","Débito / Pix","Conta Corrente",25,"Próprio","Claro Pré-Pago (Boleto) (Nov/26)","Assinaturas & Serviços","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [93,"2026-11-30","Débito / Pix","Conta Corrente",75.5,"Próprio","Torre 360 (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [94,"2026-11-30","Débito / Pix","Conta Corrente",50,"Próprio","Pix Pedro Elias Martins Da Mata (Nov/26)","Compras & Variedades","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [95,"2026-11-28","Débito / Pix","Conta Corrente",34.99,"Próprio","Droga (Nov/26)","Saúde & Cuidados","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [96,"2026-11-28","Débito / Pix","Conta Corrente",10,"Próprio","Mercado (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [97,"2026-11-28","Débito / Pix","Conta Corrente",27,"Próprio","Supermercado (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [98,"2026-11-28","Débito / Pix","Conta Corrente",16,"Próprio","Jeozadaqui (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [99,"2026-11-29","Débito / Pix","Conta Corrente",41.48,"Próprio","Supermercado (Nov/26)","Compras & Variedades","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [100,"2026-11-29","Cartão de Crédito","Nubank",35.42,"Próprio","Ifood (Dez/26)","Alimentação","Fatura Dez/26 (Nubank)","Dez/26","À vista",0],
+      [101,"2026-11-29","Cartão de Crédito","Nubank",33.96,"Próprio","JS da Silva (Dez/26)","Compras & Variedades","Fatura Dez/26 (Nubank)","Dez/26","À vista",0],
+      [102,"2026-11-28","Cartão de Crédito","Mercado Pago",8.67,"Próprio","Google (Dez/26)","Compras & Variedades","Fatura Dez/26 (Mercado Pago)","Dez/26","À vista",0],
+      [103,"2026-11-29","Cartão de Crédito","Mercado Pago",270.05,"Próprio","Posto (Jan/27)","Compras & Variedades","Fatura Jan/27 (Mercado Pago)","Jan/27","À vista",0],
+      [104,"2026-11-29","Cartão de Crédito","Mercado Pago",106.73,"Próprio","Assai Atacadista (Jan/27)","Alimentação","Fatura Jan/27 (Mercado Pago)","Jan/27","À vista",0],
+      [105,"2026-11-29","Cartão de Crédito","Mercado Pago",20,"Próprio","Drogaria Mega Popular (Jan/27)","Saúde & Cuidados","Fatura Jan/27 (Mercado Pago)","Jan/27","À vista",0],
+      [106,"2026-11-29","Cartão de Crédito","Mercado Pago",57.95,"Próprio","Comercial 2 irmãos (Jan/27)","Alimentação","Fatura Jan/27 (Mercado Pago)","Jan/27","À vista",0],
+      [107,"2026-11-05","Cartão de Crédito","Inter",62,"Familiar: Débora","Shopee (Rateio 1/2) - Parc 1/2 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Inter)","Dez/26","1/2",0],
+      [108,"2026-11-05","Cartão de Crédito","Inter",61.99,"Familiar: Geovana","Shopee (Rateio 1/2) - Parc 1/2 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Inter)","Dez/26","1/2",0],
+      [109,"2026-11-16","Cartão de Crédito","Inter",109.02,"Próprio","Xiami (Rateio 1/3) - Parc 1/8 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Inter)","Dez/26","1/8",0],
+      [110,"2026-11-16","Cartão de Crédito","Inter",109.02,"Familiar: Débora","Xiami (Rateio 1/3) - Parc 1/8 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Inter)","Dez/26","1/8",0],
+      [111,"2026-11-16","Cartão de Crédito","Inter",109.02,"Familiar: Rafael","Xiami (Rateio 1/3) - Parc 1/8 (Dez/26)","Compras & Variedades","Fatura Dez/26 (Inter)","Dez/26","1/8",0],
+      [112,"2026-11-29","Cartão de Crédito","Inter",22.1,"Familiar: France","99 (Dez/26)","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [113,"2026-11-29","Cartão de Crédito","Inter",10.4,"Familiar: France","Uber (Dez/26)","Transporte","Fatura Dez/26 (Inter)","Dez/26","À vista",0],
+      [114,"2026-11-30","Cartão de Crédito","Inter",6.78,"Próprio","Comepi (Jan/27)","Saúde & Cuidados","Fatura Jan/27 (Inter)","Jan/27","À vista",0],
+      [115,"2026-11-30","Débito / Pix","Conta Corrente",15.97,"Próprio","JS da Silva (Nov/26)","Alimentação","Débito / Pix (Nov/26)","Nov/26","À vista",0],
+      [116,"2026-12-01","Débito / Pix","Conta Corrente",178.36,"Próprio","Multa Condomínio (Dez/26)","Compras & Variedades","Débito / Pix (Dez/26)","Dez/26","À vista",0],
+      [117,"2026-12-01","Débito / Pix","Conta Corrente",20,"Próprio","Salão (Dez/26)","Saúde & Cuidados","Débito / Pix (Dez/26)","Dez/26","À vista",0],
+      [118,"2026-12-01","Débito / Pix","Conta Corrente",42,"Próprio","Lanchonete (Dez/26)","Alimentação","Débito / Pix (Dez/26)","Dez/26","À vista",0],
+      [119,"2026-12-02","Débito / Pix","Conta Corrente",250,"Próprio","Confraternização ATR (Dez/26)","Compras & Variedades","Débito / Pix (Dez/26)","Dez/26","À vista",0]
+    ];
+
+    const APPS_SCRIPT_CODE = `const ABA_LANC = 'Lançamentos Diários';
+const ABA_CFG  = 'Config_App';
+const MAPA_MES = {'Nov/26':'Novembro','Dez/26':'Dezembro','Jan/27':'Janeiro','Fev/27':'Fevereiro','Mar/27':'Março','Abr/27':'Abril','Mai/27':'Maio','Jun/27':'Junho','Jul/27':'Julho','Ago/27':'Agosto','Set/27':'Setembro','Out/27':'Outubro','Nov/27':'Novembro 27','Dez/27':'Dezembro 27'};
+
+function doGet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss.getSheetByName(ABA_LANC);
+  const lancamentos = [];
+  if (sh && sh.getLastRow() >= 2) {
+    sh.getRange(2, 1, sh.getLastRow() - 1, 9).getValues().forEach((r, i) => {
+      const a = String(r[0] || '').trim();
+      if (!a || a.toLowerCase().includes('total consolidado')) return;
+      const d = r[0] instanceof Date ? Utilities.formatDate(r[0], 'America/Manaus', 'yyyy-MM-dd') : a.replace(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})$/, '$3-$2-$1');
+      const m = String(r[5] || '').match(/Parc\\s+(\\d+\\/\\d+)/i);
+      const p = m ? m[1] : (r[8] instanceof Date ? r[8].getDate() + '/' + (r[8].getMonth() + 1) : String(r[8] || 'À vista').trim());
+      lancamentos.push({ linha: i + 2, data: d, tipo: String(r[1] || '').trim(), cartao: String(r[2] || '').trim(), valor: num_(r[3]), responsavel: String(r[4] || 'Próprio').trim(), descricao: String(r[5] || '').trim(), categoria: String(r[6] || '').trim(), ciclo: String(r[7] || '').trim(), parcela: p });
+    });
+  }
+  const rendas = {};
+  const cfg = ss.getSheetByName(ABA_CFG);
+  if (cfg && cfg.getLastRow() >= 2) {
+    cfg.getRange(2, 1, cfg.getLastRow() - 1, 3).getValues().forEach(r => { if (r[0]) rendas[String(r[0]).trim()] = { base: num_(r[1]), extra: num_(r[2]) }; });
+  }
+  return json_({ ok: true, totalLancamentos: lancamentos.length, lancamentos: lancamentos, rendas: rendas });
+}
+
+function doPost(e) {
+  try {
+    const p = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (p.action === 'update_renda') {
+      const comps = Array.isArray(p.competencias) ? p.competencias : [p.competencia || 'Dez/26'];
+      const base = num_(p.base !== undefined ? p.base : p.valor), extra = num_(p.extra || 0), total = Math.round((base + extra) * 100) / 100;
+      let cfg = ss.getSheetByName(ABA_CFG) || ss.insertSheet(ABA_CFG);
+      if (cfg.getLastRow() === 0) cfg.getRange(1, 1, 1, 4).setValues([['Competência', 'Renda Base', 'Extra / 13º', 'Total Renda']]);
+      comps.forEach(c => {
+        let row = -1;
+        if (cfg.getLastRow() >= 2) cfg.getRange(2, 1, cfg.getLastRow() - 1, 1).getValues().forEach((v, i) => { if (String(v[0]).trim() === c) row = i + 2; });
+        row > 0 ? cfg.getRange(row, 1, 1, 4).setValues([[c, base, extra, total]]) : cfg.appendRow([c, base, extra, total]);
+        const aba = MAPA_MES[c] ? ss.getSheetByName(MAPA_MES[c]) : null;
+        const f = aba ? aba.createTextFinder('RENDA LÍQUIDA').matchCase(false).findNext() : null;
+        if (f) aba.getRange(f.getRow() + 1, f.getColumn()).setValue(total);
+      });
+      return json_({ ok: true, action: 'update_renda', total: total });
+    }
+    const itens = Array.isArray(p.lancamentos) ? p.lancamentos : (p.lancamento ? [p.lancamento] : [p]);
+    const sh = ss.getSheetByName(ABA_LANC);
+    itens.forEach(it => {
+      if (!it || it.valor === undefined) return;
+      const lr = sh.getLastRow();
+      const rodape = String(sh.getRange(lr, 1).getValue() || '').toLowerCase().includes('total consolidado');
+      const dest = rodape ? (sh.insertRowBefore(lr), lr) : lr + 1;
+      sh.getRange(dest, 1, 1, 9).setValues([[it.data || Utilities.formatDate(new Date(), 'America/Manaus', 'dd/MM/yyyy'), it.tipo || 'Débito / Pix', it.cartao || 'Conta Corrente', num_(it.valor), it.responsavel || 'Próprio', it.descricao || '', it.categoria || 'Compras & Variedades', it.ciclo || 'Débito / Pix (Dez/26)', it.parcela || 'À vista']]);
+      sh.getRange(dest, 4).setNumberFormat('R$ #,##0.00');
+      if (rodape) {
+        sh.getRange(dest + 1, 4).setFormula('=SUM(D2:D' + dest + ')');
+        sh.getRange(dest + 1, 6).setFormula('=COUNTA(A2:A' + dest + ')&" lançamentos"');
+      }
+    });
+    return json_({ ok: true, inseridos: itens.length });
+  } catch (err) {
+    return json_({ ok: false, erro: String(err) });
+  }
+}
+
+function num_(v) {
+  if (typeof v === 'number') return Math.round(v * 100) / 100;
+  let s = String(v || '0').replace(/R\\$/g, '').replace(/\\s/g, '');
+  s = (s.includes(',') && s.includes('.')) ? s.replace(/\\./g, '').replace(',', '.') : s.replace(',', '.');
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : Math.round(n * 100) / 100;
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    // ==================== UTILITÁRIOS DE FORMATAÇÃO ====================
+    function fmtBRL(v) {
+      const n = Number(v || 0);
+      return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function fmtPct(v, dec = 1) {
+      const n = Number(v || 0);
+      return n.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + '%';
+    }
+
+    function fmtNum(v, dec = 4) {
+      const n = Number(v || 0);
+      return n.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function fmtDateBR(iso) {
+      if (!iso) return '';
+      const parts = String(iso).split('-');
+      if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      return iso;
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 right-4 z-50 max-w-sm bg-slate-900 border ${isError ? 'border-rose-500/60 text-rose-200' : 'border-emerald-500/50 text-white'} text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl`;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 4200);
+    }
+
+    // ==================== CONSTRUTORES DE DADOS INICIAIS ====================
+    function unpackTx(arr) {
+      return {
+        id: Number(arr[0]),
+        data: String(arr[1]),
+        tipo: String(arr[2]),
+        cartao: String(arr[3]),
+        valor: Number(arr[4]),
+        responsavel: String(arr[5]),
+        descricao: String(arr[6]),
+        categoria: String(arr[7]),
+        ciclo: String(arr[8]),
+        competencia: String(arr[9]),
+        parcela: String(arr[10]),
+        projetado: Boolean(arr[11])
+      };
+    }
+
+    function normalizeCategory(cat) {
+      const s = String(cat || '').trim().toLowerCase();
+      const map = {
+        'alimentação': 'Alimentação',
+        'alimentacao': 'Alimentação',
+        'compras & variedades': 'Compras & Variedades',
+        'compras e variedades': 'Compras & Variedades',
+        'transporte': 'Transporte',
+        'viagens & lazer': 'Viagens & Lazer',
+        'viagens e lazer': 'Viagens & Lazer',
+        'educação': 'Educação',
+        'educacao': 'Educação',
+        'saúde & cuidados': 'Saúde & Cuidados',
+        'saude & cuidados': 'Saúde & Cuidados',
+        'saude e cuidados': 'Saúde & Cuidados',
+        'pets': 'Pets',
+        'assinaturas & serviços': 'Assinaturas & Serviços',
+        'assinaturas e servicos': 'Assinaturas & Serviços'
+      };
+      return map[s] || (CATEGORY_CAPS[cat] ? cat : 'Compras & Variedades');
+    }
+
+    function inferCompetencyFromTx(tx) {
+      const ciclo = String(tx.ciclo || '');
+      for (const c of CYCLES) {
+        if (ciclo.toLowerCase().includes(c.key.toLowerCase())) return c.key;
+      }
+      if (tx.competencia && CYCLES.some(c => c.key === tx.competencia)) return tx.competencia;
+      const d = String(tx.data || '');
+      if (d.startsWith('2026-11')) return tx.tipo === 'Débito / Pix' ? 'Nov/26' : 'Dez/26';
+      if (d.startsWith('2026-12')) return 'Dez/26';
+      for (const c of CYCLES) {
+        const prefix = `${c.year}-${String(c.month).padStart(2, '0')}`;
+        if (d.startsWith(prefix)) return c.key;
+      }
+      return 'Dez/26';
+    }
+
+    function expandProjectedInstallments(realTxs) {
+      const cycleIdxMap = {};
+      CYCLES.forEach((c, i) => { cycleIdxMap[c.key] = i; });
+
+      const existingKeys = new Set(
+        realTxs.map(t => `${t.competencia}|${t.cartao}|${t.responsavel}|${Number(t.valor).toFixed(2)}|${t.parcela}`)
+      );
+
+      let maxId = realTxs.reduce((m, t) => Math.max(m, Number(t.id || 0)), 0);
+      const projected = [];
+
+      realTxs.forEach(tx => {
+        if (tx.projetado) return;
+        const mParc = String(tx.parcela || '').match(/^(\d+)\/(\d+)$/) || String(tx.descricao || '').match(/Parc\s+(\d+)\/(\d+)/i);
+        if (!mParc) return;
+
+        const cur = parseInt(mParc[1], 10);
+        const tot = parseInt(mParc[2], 10);
+        if (!(cur < tot)) return;
+
+        const baseIdx = cycleIdxMap[tx.competencia] !== undefined ? cycleIdxMap[tx.competencia] : 1;
+        const baseDesc = String(tx.descricao || '').replace(/\s*-\s*Parc\s+\d+\/\d+.*$/i, '').trim();
+
+        for (let step = 1; step <= (tot - cur); step++) {
+          const targetIdx = baseIdx + step;
+          if (targetIdx >= CYCLES.length) break;
+          const targetCycle = CYCLES[targetIdx];
+          const nextParc = `${cur + step}/${tot}`;
+          const key = `${targetCycle.key}|${tx.cartao}|${tx.responsavel}|${Number(tx.valor).toFixed(2)}|${nextParc}`;
+          if (existingKeys.has(key)) continue;
+
+          existingKeys.add(key);
+          maxId++;
+          projected.push({
+            id: maxId,
+            data: `${targetCycle.year}-${String(targetCycle.month).padStart(2, '0')}-01`,
+            tipo: tx.tipo,
+            cartao: tx.cartao,
+            valor: Number(tx.valor),
+            responsavel: tx.responsavel,
+            descricao: `${baseDesc} - Parc ${nextParc} (${targetCycle.key})`,
+            categoria: tx.categoria,
+            ciclo: tx.tipo === 'Débito / Pix' ? `Débito / Pix (${targetCycle.key})` : `Fatura ${targetCycle.key} (${tx.cartao})`,
+            competencia: targetCycle.key,
+            parcela: nextParc,
+            projetado: true
+          });
+        }
+      });
+
+      return projected;
+    }
+
+    function buildDefaultIncomes() {
+      const inc = {};
+      CYCLES.forEach(c => {
+        if (c.key === 'Nov/26') {
+          inc[c.key] = { base: 8621.58, extra: 332.47, total: 8954.05 };
+        } else if (c.key === 'Dez/26') {
+          inc[c.key] = { base: 10499.30, extra: 0, total: 10499.30 };
+        } else {
+          inc[c.key] = { base: 8621.58, extra: 0, total: 8621.58 };
+        }
+      });
+      return inc;
+    }
+
+    function buildDefaultFixedByCycle() {
+      const map = {};
+      CYCLES.forEach((c, idx) => {
+        if (c.key === 'Nov/26') {
+          map[c.key] = [
+            { id: 'f_nov_1', name: 'Taxa de Condomínio', due: 'Dia 05', value: 266.00, paid: true },
+            { id: 'f_nov_2', name: 'Despesas Pessoais', due: 'Dia 05', value: 500.00, paid: true },
+            { id: 'f_nov_3', name: 'Tim Móvel', due: 'Dia 07', value: 320.00, paid: true },
+            { id: 'f_nov_4', name: 'TIM Fibra', due: 'Dia 10', value: 130.00, paid: true },
+            { id: 'f_nov_5', name: 'Financiamento de Apartamento', due: 'Dia 15', value: 814.19, paid: true },
+            { id: 'f_nov_6', name: 'Financiamento do Carro (Parc 50/60)', due: 'Dia 20', value: 1022.00, paid: true },
+            { id: 'f_nov_7', name: 'Antecipação Parcela 60/60 Carro', due: 'Dia 17', value: 926.43, paid: true },
+            { id: 'f_nov_8', name: 'Água', due: 'Dia 25', value: 70.00, paid: true },
+            { id: 'f_nov_9', name: 'Energia', due: 'Dia 25', value: 70.00, paid: true },
+            { id: 'f_nov_10', name: 'Aporte Investimentos (Nov/26)', due: 'Dia 20', value: 300.00, paid: true }
+          ];
+        } else {
+          const carParc = 50 + idx; // Dez/26 = 51/60 ... Ago/27 = 59/60
+          const landParc = idx;     // Dez/26 = 1/180 ... Dez/27 = 13/180
+          const items = [
+            { id: `f_${c.key}_1`, name: 'Taxa de Condomínio', due: 'Dia 05', value: 266.00, paid: false },
+            { id: `f_${c.key}_2`, name: 'Despesas Pessoais', due: 'Dia 05', value: 500.00, paid: false },
+            { id: `f_${c.key}_3`, name: 'Tim Móvel', due: 'Dia 07', value: 320.00, paid: false },
+            { id: `f_${c.key}_4`, name: 'TIM Fibra', due: 'Dia 10', value: 130.00, paid: false },
+            { id: `f_${c.key}_5`, name: 'Mensalidade Pós-Graduação', due: 'Dia 11', value: 214.65, paid: false },
+            { id: `f_${c.key}_6`, name: 'Financiamento de Apartamento', due: 'Dia 15', value: 815.52, paid: false }
+          ];
+          if (carParc <= 59) {
+            items.push({ id: `f_${c.key}_7`, name: `Financiamento do Carro (Parc ${carParc}/60)`, due: 'Dia 20', value: 1022.00, paid: false });
+          }
+          items.push(
+            { id: `f_${c.key}_8`, name: `Financiamento de Terreno (Parc ${landParc}/180)`, due: 'Dia 20', value: 400.10, paid: false },
+            { id: `f_${c.key}_9`, name: 'Água', due: 'Dia 25', value: 70.00, paid: false },
+            { id: `f_${c.key}_10`, name: 'Energia', due: 'Dia 25', value: 70.00, paid: false }
+          );
+          map[c.key] = items;
+        }
+      });
+      return map;
+    }
+
+    function buildDefaultInvestments() {
+      return [
+        { id: 'casa', name: 'Casa', balance: 763.85, goal: 25000.00, subtitle: 'Projeto imóvel • 1 a 2 anos', isKaylaSynced: false },
+        { id: 'emergencia', name: 'Emergências', balance: 735.00, goal: 8744.31, subtitle: 'Reserva de 3 meses essenciais', isKaylaSynced: false },
+        { id: 'kayla', name: 'Aniversário da Kayla 15 anos', balance: 680.00, goal: 45000.00, subtitle: 'Tesouro Direto Selic • Conta Nubank', isKaylaSynced: true }
+      ];
+    }
+
+    function buildDefaultKaylaSelic() {
+      return {
+        puAtual: 17000.00,
+        selicRate: 10.50,
+        b3Exempt: true,
+        horizon: '12m',
+        lots: [
+          {
+            id: 1,
+            date: '2026-11-20',
+            title: 'Tesouro Selic 2031 (01/03/2031)',
+            institution: 'Nubank',
+            cotas: 0.0400,
+            puCompra: 17000.00,
+            valorInvestido: 680.00,
+            rate: 'Selic + 0,08%',
+            note: 'Posição inicial de referência (edite ou exclua com os dados da nota Nubank)',
+            affectBalance: false,
+            cycle: 'Nov/26'
+          }
+        ]
+      };
+    }
+
+    function buildDefaultState() {
+      const realTxs = SEED_REAL.map(unpackTx);
+      const projTxs = expandProjectedInstallments(realTxs);
+      return {
+        schemaVersion: SCHEMA_VERSION,
+        currentCycle: 'Dez/26',
+        activeTab: 'resumo',
+        bensSubtab: 'investimentos',
+        txScope: 'cycle',
+        scriptUrl: '',
+        incomes: buildDefaultIncomes(),
+        txs: [...realTxs, ...projTxs],
+        fixedByCycle: buildDefaultFixedByCycle(),
+        familyPaid: {},
+        investments: buildDefaultInvestments(),
+        investmentHistory: [
+          { id: 1, date: '2026-11-20', invId: 'casa', invName: 'Casa', type: 'aporte', value: 135.00, note: 'Aporte Nov/26', affectBalance: false, cycle: 'Nov/26' },
+          { id: 2, date: '2026-11-20', invId: 'emergencia', invName: 'Emergências', type: 'aporte', value: 135.00, note: 'Aporte Nov/26', affectBalance: false, cycle: 'Nov/26' },
+          { id: 3, date: '2026-11-20', invId: 'kayla', invName: 'Aniversário da Kayla 15 anos', type: 'aporte', value: 30.00, note: 'Aporte Nov/26', affectBalance: false, cycle: 'Nov/26' }
+        ],
+        kaylaSelic: buildDefaultKaylaSelic()
+      };
+    }
+
     // ==================== PERSISTÊNCIA BLINDADA & RECUPERAÇÃO NÃO-DESTRUTIVA ====================
     // Normaliza variações antigas de nomes das contas fixas padrão para evitar duplicidades entre versões
     function canonicalFixedKey(name) {
@@ -952,8 +1460,297 @@
 
     // Remove contas fixas duplicadas preservando sempre o status "Pago" e valores editados manualmente
     function deduplicateFixedByCycle(fixedMap, defMap) {
-// ... existing code ... -->
-          // Garante que todos os 119 lançamentos oficiais da planilha estejam presentes sem perder lançamentos locais
+      const out = {};
+      let removedCount = 0;
+
+      CYCLES.forEach(c => {
+        const defList = (defMap && Array.isArray(defMap[c.key])) ? defMap[c.key] : [];
+        const rawList = (fixedMap && Array.isArray(fixedMap[c.key])) ? fixedMap[c.key] : [];
+
+        if (!rawList.length) {
+          out[c.key] = defList.map(x => ({ ...x }));
+          return;
+        }
+
+        const defByKey = {};
+        defList.forEach(item => {
+          defByKey[canonicalFixedKey(item.name)] = { ...item };
+        });
+
+        const grouped = {};
+        const keyOrder = [];
+
+        rawList.forEach(item => {
+          if (!item || !item.name) return;
+          const k = canonicalFixedKey(item.name);
+          if (!grouped[k]) {
+            const base = defByKey[k] ? { ...defByKey[k] } : { ...item };
+            grouped[k] = {
+              id: base.id || item.id || ('f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+              name: base.name,
+              due: (base.due && base.due !== 'Mensal') ? base.due : (item.due || 'Dia 10'),
+              value: Number(item.value !== undefined ? item.value : base.value),
+              paid: Boolean(item.paid)
+            };
+            keyOrder.push(k);
+          } else {
+            removedCount++;
+            if (item.paid) grouped[k].paid = true;
+            const stdVal = defByKey[k] ? Number(defByKey[k].value) : null;
+            const itemVal = Number(item.value);
+            if (stdVal !== null && Math.abs(itemVal - stdVal) > 0.009) {
+              grouped[k].value = itemVal;
+            }
+          }
+        });
+
+        const result = [];
+        defList.forEach(defItem => {
+          const k = canonicalFixedKey(defItem.name);
+          if (grouped[k]) {
+            result.push(grouped[k]);
+            delete grouped[k];
+          } else {
+            result.push({ ...defItem });
+          }
+        });
+
+        keyOrder.forEach(k => {
+          if (grouped[k]) {
+            result.push(grouped[k]);
+            delete grouped[k];
+          }
+        });
+
+        out[c.key] = result;
+      });
+
+      return { map: out, removedCount };
+    }
+
+    function mergeFixedExpenses(targetMap, sourceMap) {
+      if (!sourceMap || typeof sourceMap !== 'object') return 0;
+      let changed = 0;
+      Object.keys(sourceMap).forEach(cycleKey => {
+        const srcList = sourceMap[cycleKey];
+        if (!Array.isArray(srcList)) return;
+        if (!Array.isArray(targetMap[cycleKey])) targetMap[cycleKey] = [];
+        const tgtList = targetMap[cycleKey];
+
+        srcList.forEach(srcItem => {
+          if (!srcItem || !srcItem.name) return;
+          const srcKey = canonicalFixedKey(srcItem.name);
+          const existing = tgtList.find(t => canonicalFixedKey(t.name) === srcKey);
+
+          if (existing) {
+            if (srcItem.paid && !existing.paid) {
+              existing.paid = true;
+              changed++;
+            }
+            const srcVal = Number(srcItem.value);
+            if (!isNaN(srcVal) && Math.abs(srcVal - Number(existing.value)) > 0.009) {
+              existing.value = srcVal;
+              changed++;
+            }
+          } else {
+            tgtList.push({
+              id: srcItem.id || ('f_rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+              name: srcItem.name,
+              due: srcItem.due || 'Dia 10',
+              value: Number(srcItem.value || 0),
+              paid: Boolean(srcItem.paid)
+            });
+            changed++;
+          }
+        });
+      });
+      return changed;
+    }
+
+    function mergeInvestmentsData(targetState, srcState) {
+      let changed = 0;
+      if (Array.isArray(srcState.investments)) {
+        srcState.investments.forEach(srcInv => {
+          if (!srcInv || !srcInv.name) return;
+          const norm = srcInv.name.trim().toLowerCase();
+          const match = targetState.investments.find(t =>
+            t.id === srcInv.id ||
+            t.name.trim().toLowerCase() === norm ||
+            (norm.includes('kayla') && t.isKaylaSynced)
+          );
+          if (match) {
+            const srcBal = Number(srcInv.balance || 0);
+            const srcGoal = Number(srcInv.goal || match.goal);
+            if (!match.isKaylaSynced && Math.abs(srcBal - match.balance) > 0.009) {
+              match.balance = srcBal;
+              changed++;
+            }
+            if (Math.abs(srcGoal - match.goal) > 0.009) {
+              match.goal = srcGoal;
+              changed++;
+            }
+            if (srcInv.subtitle && srcInv.subtitle !== match.subtitle) {
+              match.subtitle = srcInv.subtitle;
+            }
+          } else {
+            targetState.investments.push({
+              id: srcInv.id || ('inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
+              name: srcInv.name,
+              balance: Number(srcInv.balance || 0),
+              goal: Number(srcInv.goal || 1000),
+              subtitle: srcInv.subtitle || 'Objetivo personalizado',
+              isKaylaSynced: false
+            });
+            changed++;
+          }
+        });
+      }
+
+      if (Array.isArray(srcState.investmentHistory)) {
+        const existingSig = new Set(
+          targetState.investmentHistory.map(h => `${h.date}|${h.invName}|${h.type}|${Number(h.value).toFixed(2)}|${h.note || ''}`)
+        );
+        let maxHId = targetState.investmentHistory.reduce((m, h) => Math.max(m, Number(h.id || 0)), 0);
+        srcState.investmentHistory.forEach(h => {
+          if (!h || !h.value) return;
+          const sig = `${h.date}|${h.invName}|${h.type}|${Number(h.value).toFixed(2)}|${h.note || ''}`;
+          if (!existingSig.has(sig)) {
+            existingSig.add(sig);
+            maxHId++;
+            targetState.investmentHistory.push({ ...h, id: maxHId });
+            changed++;
+          }
+        });
+      }
+
+      if (srcState.kaylaSelic && typeof srcState.kaylaSelic === 'object') {
+        const ks = srcState.kaylaSelic;
+        if (ks.puAtual) targetState.kaylaSelic.puAtual = Number(ks.puAtual);
+        if (ks.selicRate !== undefined) targetState.kaylaSelic.selicRate = Number(ks.selicRate);
+        if (ks.b3Exempt !== undefined) targetState.kaylaSelic.b3Exempt = Boolean(ks.b3Exempt);
+        if (Array.isArray(ks.lots) && ks.lots.length > 0) {
+          const isOnlyDefault = ks.lots.length === 1 && Number(ks.lots[0].valorInvestido) === 680 && ks.lots[0].date === '2026-11-20';
+          if (!isOnlyDefault) {
+            targetState.kaylaSelic.lots = ks.lots.map(l => ({ ...l }));
+            changed++;
+          }
+        }
+      }
+      return changed;
+    }
+
+    function mergeRealTransactions(existingTxs, incomingRealTxs) {
+      const currentReal = (existingTxs || []).filter(t => !t.projetado);
+      const sigSet = new Set(
+        currentReal.map(t => `${t.data}|${t.cartao}|${Number(t.valor).toFixed(2)}|${t.responsavel}|${t.descricao.trim().toLowerCase()}`)
+      );
+      let maxId = currentReal.reduce((m, t) => Math.max(m, Number(t.id || 0)), 0);
+      let added = 0;
+
+      incomingRealTxs.forEach(tx => {
+        const cleanTx = {
+          ...tx,
+          categoria: normalizeCategory(tx.categoria),
+          competencia: inferCompetencyFromTx(tx),
+          projetado: false
+        };
+        const sig = `${cleanTx.data}|${cleanTx.cartao}|${Number(cleanTx.valor).toFixed(2)}|${cleanTx.responsavel}|${cleanTx.descricao.trim().toLowerCase()}`;
+        if (!sigSet.has(sig)) {
+          sigSet.add(sig);
+          maxId++;
+          currentReal.push({ ...cleanTx, id: maxId });
+          added++;
+        }
+      });
+
+      const projTxs = expandProjectedInstallments(currentReal);
+      return { txs: [...currentReal, ...projTxs], added };
+    }
+
+    function recoverFromLegacyStorage(targetState) {
+      let totalRecovered = 0;
+      const foundKeys = [];
+
+      LEGACY_KEYS.forEach(k => {
+        try {
+          const raw = localStorage.getItem(k);
+          if (!raw) return;
+          const legacy = JSON.parse(raw);
+          if (!legacy || typeof legacy !== 'object') return;
+          foundKeys.push(k);
+
+          if (!targetState.scriptUrl && legacy.scriptUrl) {
+            targetState.scriptUrl = legacy.scriptUrl;
+          }
+          if (legacy.incomes && typeof legacy.incomes === 'object') {
+            Object.keys(legacy.incomes).forEach(cy => {
+              if (legacy.incomes[cy] && legacy.incomes[cy].total) {
+                targetState.incomes[cy] = { ...legacy.incomes[cy] };
+              }
+            });
+          }
+          if (legacy.familyPaid && typeof legacy.familyPaid === 'object') {
+            Object.keys(legacy.familyPaid).forEach(fk => {
+              if (legacy.familyPaid[fk]) {
+                targetState.familyPaid[fk] = true;
+                totalRecovered++;
+              }
+            });
+          }
+          totalRecovered += mergeFixedExpenses(targetState.fixedByCycle, legacy.fixedByCycle);
+          totalRecovered += mergeInvestmentsData(targetState, legacy);
+
+          if (Array.isArray(legacy.txs)) {
+            const legacyReals = legacy.txs.filter(t => !t.projetado && t.descricao);
+            const res = mergeRealTransactions(targetState.txs, legacyReals);
+            targetState.txs = res.txs;
+            totalRecovered += res.added;
+          }
+        } catch (e) {}
+      });
+
+      return { totalRecovered, foundKeys };
+    }
+
+    function loadState() {
+      const def = buildDefaultState();
+      window._autoRecoveryDetails = [];
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const rec = recoverFromLegacyStorage(def);
+          const dedupFirst = deduplicateFixedByCycle(def.fixedByCycle, def.fixedByCycle);
+          def.fixedByCycle = dedupFirst.map;
+          if (rec.totalRecovered > 0) {
+            window._autoRecoveryDetails.push(`${rec.totalRecovered} registro(s) recuperado(s) automaticamente`);
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+          return def;
+        }
+
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return def;
+
+        const merged = {
+          ...def,
+          ...parsed,
+          incomes: { ...def.incomes, ...(parsed.incomes || {}) },
+          fixedByCycle: parsed.fixedByCycle && Object.keys(parsed.fixedByCycle).length ? parsed.fixedByCycle : def.fixedByCycle,
+          familyPaid: parsed.familyPaid || {},
+          investments: Array.isArray(parsed.investments) && parsed.investments.length ? parsed.investments : def.investments,
+          investmentHistory: Array.isArray(parsed.investmentHistory) ? parsed.investmentHistory : def.investmentHistory,
+          kaylaSelic: { ...def.kaylaSelic, ...(parsed.kaylaSelic || {}) }
+        };
+
+        if (!Array.isArray(merged.txs) || merged.txs.filter(t => !t.projetado).length < 10) {
+          merged.txs = def.txs;
+        }
+
+        if ((parsed.schemaVersion || 1) < SCHEMA_VERSION) {
+          const rec = recoverFromLegacyStorage(merged);
+          if (rec.totalRecovered > 0) {
+            window._autoRecoveryDetails.push(`${rec.totalRecovered} item(ns) migrado(s) sem perdas`);
+          }
           const seedMerge = mergeRealTransactions(merged.txs, SEED_REAL.map(unpackTx));
           merged.txs = seedMerge.txs;
           merged.schemaVersion = SCHEMA_VERSION;
@@ -966,7 +1763,6 @@
           window._autoRecoveryDetails.push(`${dedupFix.removedCount} conta(s) fixa(s) duplicada(s) corrigida(s)`);
         }
 
-        // Grava imediatamente a base limpa e deduplicada no localStorage
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
         } catch (saveErr) {}
@@ -976,4 +1772,1923 @@
         return def;
       }
     }
-// ... existing code ... -->
+
+    let state = loadState();
+    let chartCategories = null;
+    let chartEvolution = null;
+    let chartKaylaEvol = null;
+    let chartKaylaRent = null;
+
+    function saveState() {
+      state.schemaVersion = SCHEMA_VERSION;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Aviso: espaço de armazenamento local cheio.', true);
+      }
+    }
+
+    function updateSyncStatusBadge() {
+      const dot = document.getElementById('sync-dot');
+      const txt = document.getElementById('sync-status-text');
+      const realsCount = (state.txs || []).filter(t => !t.projetado).length;
+      if (state.scriptUrl) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
+        txt.textContent = `Sheets conectado • ${realsCount} lançamentos reais`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block';
+        txt.textContent = `Base local protegida • ${realsCount} lançamentos reais`;
+      }
+    }
+
+    // ==================== CÁLCULOS CONSOLIDADOS ====================
+    function getCycleStats(cycle) {
+      const income = state.incomes[cycle] || { base: 8621.58, extra: 0, total: 8621.58 };
+      const fixedList = state.fixedByCycle[cycle] || [];
+      const fixedTotal = Number(fixedList.reduce((acc, f) => acc + Number(f.value || 0), 0).toFixed(2));
+      const fixedPaid = Number(fixedList.filter(f => f.paid).reduce((acc, f) => acc + Number(f.value || 0), 0).toFixed(2));
+      const fixedPaidCount = fixedList.filter(f => f.paid).length;
+
+      const txs = (state.txs || []).filter(t => t.competencia === cycle);
+      const cards = {
+        'Mercado Pago': { prop: 0, fam: 0, total: 0 },
+        'Inter': { prop: 0, fam: 0, total: 0 },
+        'Nubank': { prop: 0, fam: 0, total: 0 }
+      };
+
+      let cartoesProprio = 0;
+      let debitoProprio = 0;
+      let familiaresTotal = 0;
+      const catTotals = {};
+      Object.keys(CATEGORY_CAPS).forEach(k => { catTotals[k] = 0; });
+
+      if (cycle === 'Nov/26') {
+        CARDS_LIST.forEach(c => {
+          cards[c].prop = NOV_CLOSED_CARDS[c];
+          cards[c].total = NOV_CLOSED_CARDS[c];
+          cartoesProprio += NOV_CLOSED_CARDS[c];
+        });
+        cartoesProprio = Number(cartoesProprio.toFixed(2));
+      }
+
+      txs.forEach(t => {
+        const val = Number(t.valor || 0);
+        if (t.responsavel === 'Próprio') {
+          if (t.tipo === 'Débito / Pix') {
+            debitoProprio = Number((debitoProprio + val).toFixed(2));
+          } else if (cycle !== 'Nov/26' && cards[t.cartao]) {
+            cards[t.cartao].prop = Number((cards[t.cartao].prop + val).toFixed(2));
+            cards[t.cartao].total = Number((cards[t.cartao].total + val).toFixed(2));
+            cartoesProprio = Number((cartoesProprio + val).toFixed(2));
+          }
+          if (catTotals[t.categoria] === undefined) catTotals[t.categoria] = 0;
+          catTotals[t.categoria] = Number((catTotals[t.categoria] + val).toFixed(2));
+        } else {
+          familiaresTotal = Number((familiaresTotal + val).toFixed(2));
+          if (cards[t.cartao]) {
+            cards[t.cartao].fam = Number((cards[t.cartao].fam + val).toFixed(2));
+            cards[t.cartao].total = Number((cards[t.cartao].total + val).toFixed(2));
+          }
+        }
+      });
+
+      const famByPerson = {};
+      FAMILIARES_LIST.forEach(f => { famByPerson[f] = 0; });
+      txs.filter(t => t.responsavel !== 'Próprio').forEach(t => {
+        const name = t.responsavel.replace(/^Familiar:\s*/i, '').trim();
+        if (famByPerson[name] === undefined) famByPerson[name] = 0;
+        famByPerson[name] = Number((famByPerson[name] + Number(t.valor || 0)).toFixed(2));
+      });
+      let familiaresPendente = 0;
+      Object.keys(famByPerson).forEach(person => {
+        if (!state.familyPaid[`${cycle}|${person}`]) {
+          familiaresPendente = Number((familiaresPendente + famByPerson[person]).toFixed(2));
+        }
+      });
+
+      const invHistCycle = (state.investmentHistory || []).filter(h => h.affectBalance && h.cycle === cycle);
+      const investimentosMes = Number(invHistCycle.reduce((acc, h) => {
+        const v = Number(h.value || 0);
+        return acc + (h.type === 'resgate' ? -v : v);
+      }, 0).toFixed(2));
+
+      const totalSaidasProprias = Number((fixedTotal + cartoesProprio + debitoProprio + investimentosMes).toFixed(2));
+      const saldoLivre = Number((income.total - totalSaidasProprias).toFixed(2));
+      const comprometimentoPct = income.total > 0 ? (totalSaidasProprias / income.total) * 100 : 0;
+
+      return {
+        cycle,
+        income,
+        fixedTotal,
+        fixedPaid,
+        fixedCount: fixedList.length,
+        fixedPaidCount,
+        cards,
+        cartoesProprio,
+        debitoProprio,
+        investimentosMes,
+        familiaresTotal,
+        familiaresPendente,
+        totalSaidasProprias,
+        saldoLivre,
+        comprometimentoPct,
+        catTotals
+      };
+    }
+
+    // ==================== NAVEGAÇÃO E RENDERIZAÇÃO GERAL ====================
+    function initSelectors() {
+      const cycleSel = document.getElementById('cycle-select');
+      const ntxComp = document.getElementById('ntx-comp');
+      cycleSel.innerHTML = '';
+      ntxComp.innerHTML = '';
+
+      CYCLES.forEach(c => {
+        const opt1 = new Option(`${c.key} • ${c.label.split('/')[0]}`, c.key);
+        const opt2 = new Option(c.key, c.key);
+        cycleSel.add(opt1);
+        ntxComp.add(opt2);
+      });
+      cycleSel.value = state.currentCycle;
+      cycleSel.addEventListener('change', e => {
+        state.currentCycle = e.target.value;
+        saveState();
+        renderAll();
+      });
+
+      const catFilter = document.getElementById('tx-filter-cat');
+      const ntxCat = document.getElementById('ntx-cat');
+      Object.keys(CATEGORY_CAPS).forEach(cat => {
+        catFilter.add(new Option(cat, cat));
+        ntxCat.add(new Option(cat, cat));
+      });
+
+      const splitChecks = document.getElementById('ntx-split-checks');
+      const allPeople = ['Próprio', ...FAMILIARES_LIST.map(f => `Familiar: ${f}`)];
+      splitChecks.innerHTML = allPeople.map(p => `
+        <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 cursor-pointer">
+          <input type="checkbox" value="${escapeHtml(p)}" class="split-person-chk rounded bg-slate-800 border-slate-700 text-emerald-500" />
+          <span class="truncate text-slate-200">${escapeHtml(p.replace('Familiar: ', ''))}</span>
+        </label>
+      `).join('');
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      saveState();
+
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const activeSec = document.getElementById(`tab-${tabName}`);
+      if (activeSec) activeSec.classList.remove('hidden');
+
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'main-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-md shadow-emerald-950/60 transition'
+          : 'main-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-900 transition';
+      });
+
+      if (tabName === 'resumo') renderResumo();
+      if (tabName === 'lancamentos') renderTransactions();
+      if (tabName === 'fixas') renderFixed();
+      if (tabName === 'familiares') renderFamiliares();
+      if (tabName === 'bens') renderBens();
+    }
+
+    function renderAll() {
+      document.querySelectorAll('.lbl-cycle').forEach(el => {
+        el.textContent = state.currentCycle;
+      });
+      updateSyncStatusBadge();
+      switchTab(state.activeTab || 'resumo');
+    }
+
+    // ==================== RENDER ABA 1: RESUMO ====================
+    function renderResumo() {
+      const s = getCycleStats(state.currentCycle);
+
+      document.getElementById('kpi-renda').textContent = fmtBRL(s.income.total);
+      document.getElementById('kpi-renda-sub').textContent = s.income.extra > 0
+        ? `Base ${fmtBRL(s.income.base)} + Extra ${fmtBRL(s.income.extra)}`
+        : 'Base mensal líquida';
+
+      document.getElementById('kpi-fixas').textContent = fmtBRL(s.fixedTotal);
+      document.getElementById('kpi-fixas-sub').textContent = `${s.fixedPaidCount}/${s.fixedCount} pagas (${fmtBRL(s.fixedPaid)})`;
+
+      document.getElementById('kpi-cartoes').textContent = fmtBRL(s.cartoesProprio);
+      document.getElementById('kpi-debito').textContent = fmtBRL(s.debitoProprio);
+
+      const saldoEl = document.getElementById('kpi-saldo');
+      const saldoCard = document.getElementById('kpi-saldo-card');
+      const saldoPct = s.income.total > 0 ? (s.saldoLivre / s.income.total) * 100 : 0;
+      saldoEl.textContent = fmtBRL(s.saldoLivre);
+      document.getElementById('kpi-poupanca-pct').textContent = fmtPct(saldoPct, 1);
+      document.getElementById('kpi-saldo-sub').textContent = s.investimentosMes !== 0
+        ? `Investimentos: ${fmtBRL(s.investimentosMes)} • Compr.: ${fmtPct(s.comprometimentoPct, 1)}`
+        : `Comprometimento: ${fmtPct(s.comprometimentoPct, 1)}`;
+
+      if (s.saldoLivre < 0) {
+        saldoEl.className = 'text-lg sm:text-xl font-extrabold text-rose-400 mt-1.5';
+        saldoCard.className = 'bg-slate-900/90 border border-rose-500/50 rounded-2xl p-4 flex flex-col justify-between';
+      } else {
+        saldoEl.className = 'text-lg sm:text-xl font-extrabold text-emerald-400 mt-1.5';
+        saldoCard.className = 'bg-slate-900/90 border border-emerald-500/40 rounded-2xl p-4 flex flex-col justify-between';
+      }
+
+      document.getElementById('kpi-familiares').textContent = fmtBRL(s.familiaresPendente);
+      document.getElementById('kpi-familiares-sub').textContent = s.familiaresTotal > 0
+        ? `Total mês: ${fmtBRL(s.familiaresTotal)}`
+        : `Sem reembolsos em ${s.cycle}`;
+
+      // Cards das faturas
+      const cardColors = {
+        'Mercado Pago': 'border-sky-500/35 from-sky-950/30',
+        'Inter': 'border-amber-500/35 from-amber-950/30',
+        'Nubank': 'border-purple-500/35 from-purple-950/30'
+      };
+      document.getElementById('cards-breakdown').innerHTML = CARDS_LIST.map(cName => {
+        const cData = s.cards[cName];
+        const propPct = cData.total > 0 ? (cData.prop / cData.total) * 100 : 0;
+        return `
+          <div class="bg-gradient-to-r ${cardColors[cName]} to-slate-950 border rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-white">${cName}</span>
+              <span class="text-sm font-extrabold text-white">${fmtBRL(cData.total)}</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden flex">
+              <div style="width:${propPct.toFixed(1)}%" class="bg-emerald-400 h-full"></div>
+              <div style="width:${(100 - propPct).toFixed(1)}%" class="bg-purple-400 h-full"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>Próprio: <strong class="text-emerald-300">${fmtBRL(cData.prop)}</strong></span>
+              <span>Familiares: <strong class="text-purple-300">${fmtBRL(cData.fam)}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderGestorIA(s);
+      renderCategoriesChart(s);
+      renderEvolutionChart();
+    }
+
+    function renderGestorIA(s) {
+      const kaylaSummary = computeKaylaSummary();
+      const insights = [
+        {
+          title: 'Fluxo de Caixa do Mês',
+          tone: s.saldoLivre >= 500 ? 'emerald' : (s.saldoLivre >= 0 ? 'amber' : 'rose'),
+          text: `Em ${s.cycle}, seu saldo livre é de ${fmtBRL(s.saldoLivre)} (${fmtPct(100 - s.comprometimentoPct, 1)} da renda de ${fmtBRL(s.income.total)})${s.investimentosMes > 0 ? `, já descontando ${fmtBRL(s.investimentosMes)} em investimentos do mês` : (s.investimentosMes < 0 ? `, incluindo ${fmtBRL(Math.abs(s.investimentosMes))} de resgate creditado` : '')}.`
+        }
+      ];
+
+      const overCats = Object.keys(CATEGORY_CAPS)
+        .map(cat => ({ cat, spent: s.catTotals[cat] || 0, cap: CATEGORY_CAPS[cat], pct: ((s.catTotals[cat] || 0) / CATEGORY_CAPS[cat]) * 100 }))
+        .filter(x => x.pct >= 80)
+        .sort((a, b) => b.pct - a.pct);
+
+      if (overCats.length > 0) {
+        const top = overCats[0];
+        insights.push({
+          title: 'Alerta de Orçamento',
+          tone: top.pct >= 100 ? 'rose' : 'amber',
+          text: `${top.cat} está em ${fmtPct(top.pct, 0)} do limite (${fmtBRL(top.spent)} de ${fmtBRL(top.cap)}).`
+        });
+      } else {
+        insights.push({
+          title: 'Categorias Controladas',
+          tone: 'emerald',
+          text: `Todas as categorias próprias de ${s.cycle} estão abaixo de 80% do teto orçado.`
+        });
+      }
+
+      insights.push({
+        title: 'Carteira Kayla • Tesouro Selic (Nubank)',
+        tone: 'purple',
+        text: `${fmtNum(kaylaSummary.totalCotas, 4)} cotas vigentes • Valor atual ${fmtBRL(kaylaSummary.valorAtualBruto)} • Projeção líquida no vencimento: ${fmtBRL(kaylaSummary.totalVencLiquido)} (sem aportes futuros).`
+      });
+
+      const toneMap = {
+        emerald: 'bg-emerald-950/50 border-emerald-500/30 text-emerald-200',
+        amber: 'bg-amber-950/50 border-amber-500/30 text-amber-200',
+        rose: 'bg-rose-950/50 border-rose-500/30 text-rose-200',
+        purple: 'bg-purple-950/50 border-purple-500/30 text-purple-200'
+      };
+
+      document.getElementById('gestor-ia-insights').innerHTML = insights.map(ins => `
+        <div class="border rounded-xl p-3 text-xs ${toneMap[ins.tone]}">
+          <div class="font-bold text-white mb-0.5">${escapeHtml(ins.title)}</div>
+          <div class="leading-relaxed">${escapeHtml(ins.text)}</div>
+        </div>
+      `).join('');
+
+      const actions = [];
+      if (s.familiaresPendente > 0) {
+        actions.push(`Cobrar ${fmtBRL(s.familiaresPendente)} de reembolsos pendentes dos familiares antes do dia 10.`);
+      }
+      if (overCats.length > 0) {
+        actions.push(`Segurar novos gastos em ${overCats.map(c => c.cat).join(' e ')} até o fechamento de ${s.cycle}.`);
+      }
+      if (s.saldoLivre > 0) {
+        actions.push(`Direcionar parte dos ${fmtBRL(s.saldoLivre)} livres para Emergências (meta R$ 8.744,31) ou nova cota Tesouro Selic da Kayla.`);
+      } else {
+        actions.push(`Revisar despesas variáveis ou ajustar renda extra para zerar o déficit de ${fmtBRL(Math.abs(s.saldoLivre))}.`);
+      }
+
+      document.getElementById('gestor-ia-actions').innerHTML = actions.map(a => `
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold mt-0.5">•</span>
+          <span>${escapeHtml(a)}</span>
+        </li>
+      `).join('');
+    }
+
+    function renderCategoriesChart(s) {
+      const labels = Object.keys(CATEGORY_CAPS);
+      const spentData = labels.map(c => s.catTotals[c] || 0);
+      const capData = labels.map(c => CATEGORY_CAPS[c]);
+
+      const ctx = document.getElementById('chart-categories').getContext('2d');
+      if (chartCategories) chartCategories.destroy();
+      chartCategories = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Realizado (R$)', data: spentData, backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'Limite (R$)', data: capData, backgroundColor: 'rgba(148,163,184,0.22)', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.4)' } }
+          }
+        }
+      });
+
+      document.getElementById('category-bars').innerHTML = labels.map(cat => {
+        const spent = s.catTotals[cat] || 0;
+        const cap = CATEGORY_CAPS[cat];
+        const pct = cap > 0 ? (spent / cap) * 100 : 0;
+        const barColor = pct >= 100 ? 'bg-rose-500' : (pct >= 80 ? 'bg-amber-400' : 'bg-emerald-500');
+        return `
+          <div class="bg-slate-950 border border-slate-800/90 rounded-xl p-2.5 space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-semibold text-slate-200 truncate">${escapeHtml(cat)}</span>
+              <span class="font-bold ${pct >= 100 ? 'text-rose-400' : (pct >= 80 ? 'text-amber-300' : 'text-emerald-400')}">${fmtPct(pct, 0)}</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div style="width:${Math.min(100, pct).toFixed(1)}%" class="${barColor} h-full"></div>
+            </div>
+            <div class="text-[10px] text-slate-400 flex justify-between">
+              <span>${fmtBRL(spent)}</span>
+              <span>Teto: ${fmtBRL(cap)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderEvolutionChart() {
+      const labels = CYCLES.map(c => c.key);
+      const saidasData = [];
+      const saldoData = [];
+
+      CYCLES.forEach(c => {
+        const st = getCycleStats(c.key);
+        saidasData.push(st.totalSaidasProprias);
+        saldoData.push(st.saldoLivre);
+      });
+
+      const ctx = document.getElementById('chart-evolution').getContext('2d');
+      if (chartEvolution) chartEvolution.destroy();
+      chartEvolution = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Saídas Próprias (R$)',
+              data: saidasData,
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245,158,11,0.12)',
+              tension: 0.3,
+              fill: true
+            },
+            {
+              label: 'Saldo Livre (R$)',
+              data: saldoData,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16,185,129,0.15)',
+              tension: 0.3,
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.25)' } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.4)' } }
+          }
+        }
+      });
+    }
+
+    // ==================== RENDER ABA 2: LANÇAMENTOS ====================
+    function setTxScope(scope) {
+      state.txScope = scope;
+      saveState();
+      renderTransactions();
+    }
+
+    function renderTransactions() {
+      document.querySelectorAll('.tx-scope-btn').forEach(btn => {
+        const active = btn.dataset.scope === state.txScope;
+        btn.className = active
+          ? 'tx-scope-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition'
+          : 'tx-scope-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-950 border border-slate-800 text-slate-400 hover:text-white transition';
+      });
+
+      const search = (document.getElementById('tx-search').value || '').trim().toLowerCase();
+      const catFilter = document.getElementById('tx-filter-cat').value;
+      const cardFilter = document.getElementById('tx-filter-card').value;
+      const respFilter = document.getElementById('tx-filter-resp').value;
+      const sortMode = document.getElementById('tx-sort').value;
+
+      let list = (state.txs || []).filter(t => {
+        if (state.txScope === 'cycle' && t.competencia !== state.currentCycle) return false;
+        if (state.txScope === 'real' && t.projetado) return false;
+        if (state.txScope === 'proj' && !t.projetado) return false;
+        if (catFilter && t.categoria !== catFilter) return false;
+        if (cardFilter && t.cartao !== cardFilter) return false;
+        if (respFilter === 'Próprio' && t.responsavel !== 'Próprio') return false;
+        if (respFilter === 'FAMILIARES' && t.responsavel === 'Próprio') return false;
+        if (search) {
+          const hay = `${t.descricao} ${t.categoria} ${t.cartao} ${t.responsavel} ${t.competencia}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sortMode === 'recent') {
+          if (b.data !== a.data) return b.data.localeCompare(a.data);
+          return Number(b.id) - Number(a.id);
+        }
+        if (sortMode === 'oldest') {
+          if (a.data !== b.data) return a.data.localeCompare(b.data);
+          return Number(a.id) - Number(b.id);
+        }
+        if (sortMode === 'val_desc') return Number(b.valor) - Number(a.valor);
+        if (sortMode === 'val_asc') return Number(a.valor) - Number(b.valor);
+        return 0;
+      });
+
+      const sumProp = list.filter(t => t.responsavel === 'Próprio').reduce((a, t) => a + Number(t.valor || 0), 0);
+      const sumFam = list.filter(t => t.responsavel !== 'Próprio').reduce((a, t) => a + Number(t.valor || 0), 0);
+
+      document.getElementById('tx-count').textContent = list.length;
+      document.getElementById('tx-sum-prop').textContent = fmtBRL(sumProp);
+      document.getElementById('tx-sum-fam').textContent = fmtBRL(sumFam);
+      document.getElementById('tx-sum-total').textContent = fmtBRL(sumProp + sumFam);
+
+      const tbody = document.getElementById('tx-table-body');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Nenhum lançamento encontrado para os filtros atuais.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(t => {
+        const isProp = t.responsavel === 'Próprio';
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-3 whitespace-nowrap text-slate-300 font-medium">${fmtDateBR(t.data)}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-semibold text-white">${escapeHtml(t.descricao)}</div>
+              <div class="text-[10px] text-slate-400">${escapeHtml(t.ciclo)} ${t.projetado ? '• <span class="text-amber-300">Projetado</span>' : ''}</div>
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 text-[11px]">${escapeHtml(t.categoria)}</span></td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-slate-300">${escapeHtml(t.cartao)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${isProp ? 'bg-sky-500/15 text-sky-300' : 'bg-purple-500/15 text-purple-300'}">${escapeHtml(t.responsavel)}</span>
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-slate-400">${escapeHtml(t.parcela)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-right font-extrabold ${isProp ? 'text-white' : 'text-purple-300'}">${fmtBRL(t.valor)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-center">
+              <button type="button" onclick="openTxModal(${t.id})" class="text-sky-400 hover:text-sky-300 font-bold px-1.5">Editar</button>
+              <button type="button" onclick="deleteTx(${t.id})" class="text-rose-400 hover:text-rose-300 font-bold px-1.5">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Modal Novo / Editar Lançamento
+    function syncNewTxType() {
+      const card = document.getElementById('ntx-card').value;
+      const parcWrap = document.getElementById('ntx-parc-wrap');
+      if (card === 'Conta Corrente') {
+        document.getElementById('ntx-parc').value = '1';
+        parcWrap.classList.add('opacity-50', 'pointer-events-none');
+      } else {
+        parcWrap.classList.remove('opacity-50', 'pointer-events-none');
+      }
+    }
+
+    function toggleSplitBox() {
+      const resp = document.getElementById('ntx-resp').value;
+      const box = document.getElementById('ntx-split-box');
+      if (resp === 'RATEIO') box.classList.remove('hidden');
+      else box.classList.add('hidden');
+    }
+
+    function openTxModal(editId) {
+      const modal = document.getElementById('tx-modal');
+      document.getElementById('ntx-edit-id').value = editId || '';
+      document.getElementById('tx-modal-title').textContent = editId ? 'Editar Lançamento' : 'Novo Lançamento';
+
+      if (editId) {
+        const tx = state.txs.find(x => Number(x.id) === Number(editId));
+        if (!tx) return;
+        document.getElementById('ntx-date').value = tx.data;
+        document.getElementById('ntx-value').value = tx.valor;
+        document.getElementById('ntx-desc').value = tx.descricao;
+        document.getElementById('ntx-card').value = tx.cartao;
+        document.getElementById('ntx-cat').value = normalizeCategory(tx.categoria);
+        document.getElementById('ntx-comp').value = tx.competencia;
+        document.getElementById('ntx-parc').value = '1';
+        document.getElementById('ntx-parc-wrap').classList.add('hidden');
+        document.getElementById('ntx-resp').value = tx.responsavel;
+        document.getElementById('ntx-split-box').classList.add('hidden');
+      } else {
+        document.getElementById('ntx-date').value = todayISO();
+        document.getElementById('ntx-value').value = '';
+        document.getElementById('ntx-desc').value = '';
+        document.getElementById('ntx-card').value = 'Mercado Pago';
+        document.getElementById('ntx-cat').value = 'Alimentação';
+        document.getElementById('ntx-comp').value = state.currentCycle;
+        document.getElementById('ntx-parc').value = '1';
+        document.getElementById('ntx-parc-wrap').classList.remove('hidden', 'opacity-50', 'pointer-events-none');
+        document.getElementById('ntx-resp').value = 'Próprio';
+        document.getElementById('ntx-split-box').classList.add('hidden');
+        document.querySelectorAll('.split-person-chk').forEach(c => { c.checked = false; });
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTxModal() {
+      const modal = document.getElementById('tx-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('tx-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const editId = document.getElementById('ntx-edit-id').value;
+      const date = document.getElementById('ntx-date').value;
+      const totalVal = Number(document.getElementById('ntx-value').value);
+      const desc = document.getElementById('ntx-desc').value.trim();
+      const card = document.getElementById('ntx-card').value;
+      const cat = document.getElementById('ntx-cat').value;
+      const comp = document.getElementById('ntx-comp').value;
+      const parcCount = parseInt(document.getElementById('ntx-parc').value, 10) || 1;
+      const resp = document.getElementById('ntx-resp').value;
+      const tipo = card === 'Conta Corrente' ? 'Débito / Pix' : 'Cartão de Crédito';
+
+      if (editId) {
+        const tx = state.txs.find(x => Number(x.id) === Number(editId));
+        if (tx) {
+          tx.data = date;
+          tx.valor = Number(totalVal.toFixed(2));
+          tx.descricao = desc;
+          tx.cartao = card;
+          tx.tipo = tipo;
+          tx.categoria = cat;
+          tx.competencia = comp;
+          tx.ciclo = tipo === 'Débito / Pix' ? `Débito / Pix (${comp})` : `Fatura ${comp} (${card})`;
+          tx.responsavel = resp === 'RATEIO' ? 'Próprio' : resp;
+        }
+        saveState();
+        closeTxModal();
+        renderAll();
+        showToast('Lançamento atualizado com sucesso!');
+        return;
+      }
+
+      let people = [resp];
+      if (resp === 'RATEIO') {
+        people = Array.from(document.querySelectorAll('.split-person-chk:checked')).map(c => c.value);
+        if (people.length < 2) {
+          showToast('Selecione pelo menos 2 pessoas para o rateio.', true);
+          return;
+        }
+      }
+
+      const cycleIdxMap = {};
+      CYCLES.forEach((c, i) => { cycleIdxMap[c.key] = i; });
+      const startIdx = cycleIdxMap[comp] !== undefined ? cycleIdxMap[comp] : 1;
+
+      let maxId = state.txs.reduce((m, t) => Math.max(m, Number(t.id || 0)), 0);
+      const createdBatch = [];
+      const sharePerPerson = Number((totalVal / people.length).toFixed(2));
+      const installVal = Number((sharePerPerson / parcCount).toFixed(2));
+
+      people.forEach(person => {
+        const rateioTag = people.length > 1 ? ` (Rateio 1/${people.length})` : '';
+        for (let p = 1; p <= parcCount; p++) {
+          const targetIdx = startIdx + (p - 1);
+          if (targetIdx >= CYCLES.length) break;
+          const tCycle = CYCLES[targetIdx];
+          maxId++;
+          const parcStr = parcCount > 1 ? `${p}/${parcCount}` : 'À vista';
+          const descFull = parcCount > 1
+            ? `${desc}${rateioTag} - Parc ${parcStr} (${tCycle.key})`
+            : `${desc}${rateioTag} (${tCycle.key})`;
+
+          const newItem = {
+            id: maxId,
+            data: p === 1 ? date : `${tCycle.year}-${String(tCycle.month).padStart(2, '0')}-01`,
+            tipo,
+            cartao: card,
+            valor: installVal,
+            responsavel: person,
+            descricao: descFull,
+            categoria: cat,
+            ciclo: tipo === 'Débito / Pix' ? `Débito / Pix (${tCycle.key})` : `Fatura ${tCycle.key} (${card})`,
+            competencia: tCycle.key,
+            parcela: parcStr,
+            projetado: p > 1
+          };
+          state.txs.push(newItem);
+          if (p === 1) createdBatch.push(newItem);
+        }
+      });
+
+      saveState();
+      closeTxModal();
+      renderAll();
+      showToast(`${createdBatch.length} lançamento(s) registrado(s)!`);
+
+      if (state.scriptUrl && createdBatch.length > 0) {
+        pushTransactionsToSheets(createdBatch);
+      }
+    });
+
+    function deleteTx(id) {
+      state.txs = state.txs.filter(x => Number(x.id) !== Number(id));
+      saveState();
+      renderAll();
+      showToast('Lançamento excluído.');
+    }
+
+    // ==================== RENDER ABA 3: CONTAS FIXAS ====================
+    function renderFixed() {
+      const cycle = state.currentCycle;
+      const list = state.fixedByCycle[cycle] || [];
+      const total = list.reduce((a, f) => a + Number(f.value || 0), 0);
+      const pago = list.filter(f => f.paid).reduce((a, f) => a + Number(f.value || 0), 0);
+
+      document.getElementById('fixas-resumo-total').textContent = fmtBRL(total);
+      document.getElementById('fixas-resumo-pago').textContent = fmtBRL(pago);
+      document.getElementById('fixas-resumo-pendente').textContent = fmtBRL(total - pago);
+
+      document.getElementById('fixas-list').innerHTML = list.map((f, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950 border ${f.paid ? 'border-emerald-500/35' : 'border-slate-800'} rounded-xl px-4 py-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <input type="checkbox" ${f.paid ? 'checked' : ''} onchange="toggleFixedPaid(${idx})" class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-emerald-500 cursor-pointer shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs font-bold ${f.paid ? 'text-slate-400 line-through' : 'text-white'} truncate">${escapeHtml(f.name)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(f.due)} • <span class="${f.paid ? 'text-emerald-400 font-semibold' : 'text-amber-300 font-semibold'}">${f.paid ? 'Pago' : 'Pendente'}</span></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="number" step="0.01" value="${Number(f.value).toFixed(2)}" onchange="updateFixedValue(${idx}, this.value)" class="w-28 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-right text-xs font-bold text-white" />
+            <button type="button" onclick="deleteFixedItem(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 text-xs font-bold">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleFixedPaid(idx) {
+      const list = state.fixedByCycle[state.currentCycle];
+      if (!list || !list[idx]) return;
+      list[idx].paid = !list[idx].paid;
+      saveState();
+      renderFixed();
+      if (state.activeTab === 'resumo') renderResumo();
+    }
+
+    function updateFixedValue(idx, val) {
+      const list = state.fixedByCycle[state.currentCycle];
+      if (!list || !list[idx]) return;
+      list[idx].value = Math.max(0, Number(val || 0));
+      saveState();
+      renderFixed();
+    }
+
+    function deleteFixedItem(idx) {
+      const list = state.fixedByCycle[state.currentCycle];
+      if (!list) return;
+      list.splice(idx, 1);
+      saveState();
+      renderFixed();
+      showToast('Conta fixa removida.');
+    }
+
+    function openAddFixedModal() {
+      document.getElementById('fx-name').value = '';
+      document.getElementById('fx-val').value = '';
+      document.getElementById('fx-due').value = 'Dia 10';
+      const modal = document.getElementById('fixed-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddFixedModal() {
+      const modal = document.getElementById('fixed-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('fixed-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('fx-name').value.trim();
+      const value = Number(document.getElementById('fx-val').value || 0);
+      const due = document.getElementById('fx-due').value.trim() || 'Dia 10';
+      if (!state.fixedByCycle[state.currentCycle]) state.fixedByCycle[state.currentCycle] = [];
+      state.fixedByCycle[state.currentCycle].push({
+        id: 'f_custom_' + Date.now(),
+        name,
+        due,
+        value,
+        paid: false
+      });
+      saveState();
+      closeAddFixedModal();
+      renderFixed();
+      showToast('Conta fixa adicionada!');
+    });
+
+    // ==================== RENDER ABA 4: FAMILIARES ====================
+    function renderFamiliares() {
+      const cycle = state.currentCycle;
+      const txs = (state.txs || []).filter(t => t.competencia === cycle && t.responsavel !== 'Próprio');
+
+      const byPerson = {};
+      FAMILIARES_LIST.forEach(p => { byPerson[p] = []; });
+      txs.forEach(t => {
+        const name = t.responsavel.replace(/^Familiar:\s*/i, '').trim();
+        if (!byPerson[name]) byPerson[name] = [];
+        byPerson[name].push(t);
+      });
+
+      let totalMes = 0;
+      let totalPendente = 0;
+
+      const cardsHtml = Object.keys(byPerson).sort().map(person => {
+        const items = byPerson[person];
+        const sum = items.reduce((a, x) => a + Number(x.valor || 0), 0);
+        const isPaid = Boolean(state.familyPaid[`${cycle}|${person}`]);
+        totalMes += sum;
+        if (!isPaid) totalPendente += sum;
+
+        return `
+          <div class="bg-slate-950 border ${isPaid ? 'border-emerald-500/35' : 'border-slate-800'} rounded-2xl p-4 flex flex-col justify-between space-y-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-extrabold text-white">${escapeHtml(person)}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${sum === 0 ? 'bg-slate-800 text-slate-400' : (isPaid ? 'bg-emerald-500/15 text-emerald-300' : 'bg-purple-500/20 text-purple-200')}">
+                  ${sum === 0 ? 'Sem gastos' : (isPaid ? 'Acerto Pago' : 'Pendente')}
+                </span>
+              </div>
+              <div class="text-xl font-extrabold ${isPaid ? 'text-emerald-400' : 'text-purple-300'}">${fmtBRL(sum)}</div>
+              <div class="space-y-1 max-h-28 overflow-y-auto pr-1 text-[11px] text-slate-400">
+                ${items.length ? items.map(it => `<div class="flex justify-between gap-2"><span class="truncate">${escapeHtml(it.descricao)}</span><span class="text-slate-200 shrink-0">${fmtBRL(it.valor)}</span></div>`).join('') : '<div>Nenhum lançamento nesta competência.</div>'}
+              </div>
+            </div>
+            ${sum > 0 ? `
+              <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                <button type="button" onclick="toggleFamilyPaid('${escapeHtml(person)}')" class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold transition ${isPaid ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-emerald-600/25 text-emerald-300 hover:bg-emerald-600/40'}">
+                  ${isPaid ? 'Marcar Pendente' : 'Marcar Pago'}
+                </button>
+                <button type="button" onclick="openWppForPerson('${escapeHtml(person)}')" class="py-1.5 px-3 rounded-xl bg-purple-600/25 hover:bg-purple-600/40 text-purple-200 text-xs font-bold transition">WhatsApp</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('fam-total-mes').textContent = fmtBRL(totalMes);
+      document.getElementById('fam-total-pendente').textContent = fmtBRL(totalPendente);
+      document.getElementById('familiares-grid').innerHTML = cardsHtml;
+    }
+
+    function toggleFamilyPaid(person) {
+      const k = `${state.currentCycle}|${person}`;
+      state.familyPaid[k] = !state.familyPaid[k];
+      saveState();
+      renderFamiliares();
+    }
+
+    function openWppForPerson(person) {
+      const cycle = state.currentCycle;
+      const items = (state.txs || []).filter(t => t.competencia === cycle && t.responsavel === `Familiar: ${person}`);
+      const total = items.reduce((a, x) => a + Number(x.valor || 0), 0);
+      const lines = items.map(it => `• ${it.descricao} (${it.cartao}): ${fmtBRL(it.valor)}`).join('\n');
+      const msg = `Oi, ${person}! Tudo bem?\nSegue o resumo dos lançamentos do cartão referente a *${cycle}*:\n\n${lines}\n\n*Total: ${fmtBRL(total)}*\nQualquer dúvida me avisa!`;
+      document.getElementById('wpp-text').value = msg;
+      const modal = document.getElementById('wpp-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeWppModal() {
+      const modal = document.getElementById('wpp-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyWppText() {
+      const ta = document.getElementById('wpp-text');
+      ta.select();
+      document.execCommand('copy');
+      showToast('Mensagem de cobrança copiada!');
+      closeWppModal();
+    }
+
+    // ==================== RENDER ABA 5: BENS (INVESTIMENTOS + KAYLA + FINANCIAMENTOS) ====================
+    function switchBensSubtab(sub) {
+      state.bensSubtab = sub;
+      saveState();
+
+      document.querySelectorAll('.bens-sub-section').forEach(el => el.classList.add('hidden'));
+      const activeEl = document.getElementById(`bens-sub-${sub}`);
+      if (activeEl) activeEl.classList.remove('hidden');
+
+      document.querySelectorAll('.bens-subtab-btn').forEach(btn => {
+        const active = btn.dataset.subtab === sub;
+        btn.className = active
+          ? 'bens-subtab-btn px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow transition flex items-center gap-1.5'
+          : 'bens-subtab-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1.5';
+      });
+
+      if (sub === 'investimentos') renderInvestmentsSection();
+      if (sub === 'kayla') renderKaylaSection();
+      if (sub === 'financiamentos') renderFinanciamentosSection();
+    }
+
+    function renderBens() {
+      switchBensSubtab(state.bensSubtab || 'investimentos');
+    }
+
+    // ----- 5.1 INVESTIMENTOS (LIVRE, SEM REGRA 45/45/10) -----
+    function renderInvestmentsSection() {
+      const kaylaSum = computeKaylaSummary();
+      const kaylaInv = state.investments.find(i => i.isKaylaSynced || i.id === 'kayla');
+      if (kaylaInv) {
+        kaylaInv.balance = kaylaSum.valorAtualLiquido;
+      }
+
+      const totalBal = state.investments.reduce((a, i) => a + Number(i.balance || 0), 0);
+      const totalGoal = state.investments.reduce((a, i) => a + Number(i.goal || 0), 0);
+      const globalPct = totalGoal > 0 ? (totalBal / totalGoal) * 100 : 0;
+
+      document.getElementById('inv-sum-balance').textContent = fmtBRL(totalBal);
+      document.getElementById('inv-sum-goal').textContent = fmtBRL(totalGoal);
+      document.getElementById('inv-sum-pct').textContent = fmtPct(globalPct, 1);
+
+      document.getElementById('investments-grid').innerHTML = state.investments.map(inv => {
+        const pct = inv.goal > 0 ? (inv.balance / inv.goal) * 100 : 0;
+        const falta = Math.max(0, inv.goal - inv.balance);
+        const isKayla = Boolean(inv.isKaylaSynced || inv.id === 'kayla');
+
+        return `
+          <div class="bg-slate-950 border ${isKayla ? 'border-[#820AD1]/45' : 'border-slate-800'} rounded-2xl p-4 flex flex-col justify-between space-y-3">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-extrabold text-white">${escapeHtml(inv.name)}</h4>
+                  <p class="text-[11px] text-slate-400">${escapeHtml(inv.subtitle || '')}</p>
+                </div>
+                <button type="button" onclick="openEditMetaModal('${escapeHtml(inv.id)}')" class="text-[11px] text-sky-400 hover:underline font-bold shrink-0">Editar Meta</button>
+              </div>
+              <div class="flex items-baseline justify-between pt-1">
+                <span class="text-xl font-extrabold ${isKayla ? 'text-purple-300' : 'text-emerald-400'}">${fmtBRL(inv.balance)}</span>
+                <span class="text-xs font-bold text-slate-300">${fmtPct(pct, 1)}</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div style="width:${Math.min(100, pct).toFixed(1)}%" class="${isKayla ? 'bg-[#820AD1]' : 'bg-emerald-500'} h-full"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <span>Meta: ${fmtBRL(inv.goal)}</span>
+                <span>Falta: ${fmtBRL(falta)}</span>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-800/80 flex items-center gap-2">
+              ${isKayla ? `
+                <button type="button" onclick="switchBensSubtab('kayla')" class="w-full py-2 px-3 rounded-xl bg-[#820AD1] hover:bg-purple-600 text-white text-xs font-bold transition">Abrir Carteira Tesouro Selic →</button>
+              ` : `
+                <button type="button" onclick="openInvOpModal('${escapeHtml(inv.id)}', 'aporte')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">+ Depositar</button>
+                <button type="button" onclick="openInvOpModal('${escapeHtml(inv.id)}', 'resgate')" class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">− Resgatar</button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Painel Aporte Livre (exclui Kayla pois usa compras de cota)
+      const nonKayla = state.investments.filter(inv => !(inv.isKaylaSynced || inv.id === 'kayla'));
+      document.getElementById('aporte-livre-inputs').innerHTML = nonKayla.map(inv => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <label class="block text-xs font-bold text-slate-200 mb-1">${escapeHtml(inv.name)}</label>
+          <input type="number" step="0.01" min="0" data-inv-id="${escapeHtml(inv.id)}" oninput="updateAporteLivreTotalBadge()" placeholder="0,00" class="ap-free-input w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold text-emerald-300 focus:outline-none focus:border-emerald-500" />
+        </div>
+      `).join('');
+
+      document.getElementById('ap-multi-date').value = todayISO();
+      updateAporteLivreTotalBadge();
+
+      // Histórico de movimentações
+      const hist = [...(state.investmentHistory || [])].sort((a, b) => b.date.localeCompare(a.date) || Number(b.id) - Number(a.id));
+      document.getElementById('inv-hist-count').textContent = hist.length;
+      document.getElementById('inv-history-list').innerHTML = hist.length ? hist.map(h => {
+        const isResgate = h.type === 'resgate';
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800/80 rounded-xl px-3.5 py-2.5 text-xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-slate-400 font-medium">${fmtDateBR(h.date)}</span>
+              <span class="font-bold text-white truncate">${escapeHtml(h.invName)}</span>
+              ${h.note ? `<span class="text-slate-400 truncate">• ${escapeHtml(h.note)}</span>` : ''}
+              ${h.affectBalance ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isResgate ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${isResgate ? 'Creditado no Saldo' : 'Debitado do Saldo'} (${escapeHtml(h.cycle || '')})</span>` : ''}
+            </div>
+            <span class="font-extrabold ${isResgate ? 'text-rose-400' : 'text-emerald-400'}">${isResgate ? '−' : '+'} ${fmtBRL(h.value)}</span>
+          </div>
+        `;
+      }).join('') : '<div class="text-xs text-slate-400 py-3 text-center">Nenhuma movimentação registrada ainda.</div>';
+    }
+
+    function updateAporteLivreTotalBadge() {
+      let sum = 0;
+      document.querySelectorAll('.ap-free-input').forEach(inp => {
+        sum += Number(inp.value || 0);
+      });
+      document.getElementById('aporte-livre-sum-badge').textContent = `Total do aporte: ${fmtBRL(sum)}`;
+    }
+
+    document.getElementById('aporte-livre-multi-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const date = document.getElementById('ap-multi-date').value || todayISO();
+      const note = document.getElementById('ap-multi-note').value.trim() || 'Aporte livre';
+      const debitSaldo = document.getElementById('ap-multi-debit-saldo').checked;
+      let count = 0;
+      let maxHId = state.investmentHistory.reduce((m, h) => Math.max(m, Number(h.id || 0)), 0);
+
+      document.querySelectorAll('.ap-free-input').forEach(inp => {
+        const val = Number(inp.value || 0);
+        if (val > 0) {
+          const inv = state.investments.find(x => x.id === inp.dataset.invId);
+          if (inv) {
+            inv.balance = Number((Number(inv.balance) + val).toFixed(2));
+            maxHId++;
+            state.investmentHistory.push({
+              id: maxHId,
+              date,
+              invId: inv.id,
+              invName: inv.name,
+              type: 'aporte',
+              value: val,
+              note,
+              affectBalance: debitSaldo,
+              cycle: state.currentCycle
+            });
+            count++;
+          }
+          inp.value = '';
+        }
+      });
+
+      if (!count) {
+        showToast('Informe ao menos um valor para depositar.', true);
+        return;
+      }
+
+      document.getElementById('ap-multi-note').value = '';
+      saveState();
+      renderInvestmentsSection();
+      showToast(debitSaldo ? `Aporte registrado e debitado do Saldo Livre (${state.currentCycle})!` : 'Aporte livre registrado!');
+    });
+
+    function openInvOpModal(invId, type) {
+      const inv = state.investments.find(x => x.id === invId);
+      if (!inv) return;
+      document.getElementById('inv-op-id').value = inv.id;
+      document.getElementById('inv-op-type').value = type;
+      document.getElementById('inv-op-title').textContent = type === 'resgate' ? `Resgatar • ${inv.name}` : `Depositar • ${inv.name}`;
+      document.getElementById('inv-op-subtitle').textContent = `Saldo atual: ${fmtBRL(inv.balance)}`;
+      document.getElementById('inv-op-value').value = '';
+      document.getElementById('inv-op-date').value = todayISO();
+      document.getElementById('inv-op-note').value = '';
+      document.getElementById('inv-op-debit-saldo').checked = true;
+      document.getElementById('inv-op-debit-lbl').innerHTML = type === 'resgate'
+        ? `Creditar valor de volta no <strong class="text-emerald-400">Saldo Livre</strong> de <strong class="text-white">${state.currentCycle}</strong>`
+        : `Debitar automaticamente do <strong class="text-emerald-400">Saldo Livre</strong> de <strong class="text-white">${state.currentCycle}</strong>`;
+
+      const modal = document.getElementById('inv-op-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInvOpModal() {
+      const modal = document.getElementById('inv-op-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('inv-op-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const invId = document.getElementById('inv-op-id').value;
+      const type = document.getElementById('inv-op-type').value;
+      const val = Number(document.getElementById('inv-op-value').value || 0);
+      const date = document.getElementById('inv-op-date').value || todayISO();
+      const note = document.getElementById('inv-op-note').value.trim();
+      const affectBalance = document.getElementById('inv-op-debit-saldo').checked;
+
+      const inv = state.investments.find(x => x.id === invId);
+      if (!inv || val <= 0) return;
+
+      if (type === 'resgate') {
+        if (val > inv.balance) {
+          showToast('Valor de resgate maior que o saldo disponível.', true);
+          return;
+        }
+        inv.balance = Number((inv.balance - val).toFixed(2));
+      } else {
+        inv.balance = Number((inv.balance + val).toFixed(2));
+      }
+
+      const maxHId = state.investmentHistory.reduce((m, h) => Math.max(m, Number(h.id || 0)), 0);
+      state.investmentHistory.push({
+        id: maxHId + 1,
+        date,
+        invId: inv.id,
+        invName: inv.name,
+        type,
+        value: val,
+        note: note || (type === 'resgate' ? 'Resgate' : 'Depósito'),
+        affectBalance,
+        cycle: state.currentCycle
+      });
+
+      saveState();
+      closeInvOpModal();
+      renderInvestmentsSection();
+      showToast(type === 'resgate' ? 'Resgate registrado!' : 'Depósito registrado!');
+    });
+
+    function openEditMetaModal(invId) {
+      const modal = document.getElementById('inv-meta-modal');
+      const delBtn = document.getElementById('im-delete-btn');
+      const balWrap = document.getElementById('im-balance-wrap');
+
+      if (invId) {
+        const inv = state.investments.find(x => x.id === invId);
+        if (!inv) return;
+        document.getElementById('inv-meta-title').textContent = 'Editar Meta';
+        document.getElementById('im-id').value = inv.id;
+        document.getElementById('im-name').value = inv.name;
+        document.getElementById('im-balance').value = inv.balance;
+        document.getElementById('im-goal').value = inv.goal;
+        document.getElementById('im-subtitle').value = inv.subtitle || '';
+        const isCore = ['casa', 'emergencia', 'kayla'].includes(inv.id);
+        delBtn.classList.toggle('hidden', isCore);
+        balWrap.classList.toggle('hidden', Boolean(inv.isKaylaSynced || inv.id === 'kayla'));
+      } else {
+        document.getElementById('inv-meta-title').textContent = 'Novo Objetivo de Investimento';
+        document.getElementById('im-id').value = '';
+        document.getElementById('im-name').value = '';
+        document.getElementById('im-balance').value = '0';
+        document.getElementById('im-goal').value = '';
+        document.getElementById('im-subtitle').value = '';
+        delBtn.classList.add('hidden');
+        balWrap.classList.remove('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditMetaModal() {
+      const modal = document.getElementById('inv-meta-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('inv-meta-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('im-id').value;
+      const name = document.getElementById('im-name').value.trim();
+      const balance = Number(document.getElementById('im-balance').value || 0);
+      const goal = Number(document.getElementById('im-goal').value || 1);
+      const subtitle = document.getElementById('im-subtitle').value.trim();
+
+      if (id) {
+        const inv = state.investments.find(x => x.id === id);
+        if (inv) {
+          inv.name = name;
+          if (!(inv.isKaylaSynced || inv.id === 'kayla')) inv.balance = balance;
+          inv.goal = goal;
+          inv.subtitle = subtitle;
+        }
+      } else {
+        state.investments.push({
+          id: 'inv_' + Date.now(),
+          name,
+          balance,
+          goal,
+          subtitle: subtitle || 'Objetivo personalizado',
+          isKaylaSynced: false
+        });
+      }
+
+      saveState();
+      closeEditMetaModal();
+      renderInvestmentsSection();
+      showToast('Meta salva com sucesso!');
+    });
+
+    function deleteCurrentMeta() {
+      const id = document.getElementById('im-id').value;
+      if (!id || ['casa', 'emergencia', 'kayla'].includes(id)) return;
+      state.investments = state.investments.filter(x => x.id !== id);
+      saveState();
+      closeEditMetaModal();
+      renderInvestmentsSection();
+      showToast('Meta excluída.');
+    }
+
+    // ----- 5.2 TESOURO SELIC • KAYLA (NUBANK — COTAS VIGENTES) -----
+    function getRegressiveIRRate(days) {
+      if (days <= 180) return 0.225;
+      if (days <= 360) return 0.20;
+      if (days <= 720) return 0.175;
+      return 0.15;
+    }
+
+    function parseTitleMaturityYear(title) {
+      const m = String(title || '').match(/20(\d{2})/);
+      return m ? parseInt('20' + m[1], 10) : 2031;
+    }
+
+    function computeKaylaSummary() {
+      const ks = state.kaylaSelic || buildDefaultKaylaSelic();
+      const puAtual = Number(ks.puAtual || 17000);
+      const selicAA = Number(ks.selicRate || 10.5) / 100;
+      const monthlyRate = Math.pow(1 + selicAA, 1 / 12) - 1;
+      const b3MonthlyRate = Math.pow(1 + 0.002, 1 / 12) - 1;
+      const b3Exempt = ks.b3Exempt !== false;
+
+      const today = new Date();
+      let totalCotas = 0;
+      let totalInvestido = 0;
+      let valorAtualBruto = 0;
+      let irHojeTotal = 0;
+      let totalVencBruto = 0;
+      let totalVencLiquido = 0;
+      let maxMonthsToMaturity = 12;
+
+      const enrichedLots = (ks.lots || []).map(lot => {
+        const cotas = Number(lot.cotas || 0);
+        const investido = Number(lot.valorInvestido || 0);
+        const atualBruto = Number((cotas * puAtual).toFixed(2));
+        const buyDate = new Date(lot.date + 'T12:00:00');
+        const diffDays = Math.max(1, Math.floor((today - buyDate) / (1000 * 60 * 60 * 24)));
+        const irRate = getRegressiveIRRate(diffDays);
+        const lucroHoje = Math.max(0, atualBruto - investido);
+        const irHoje = Number((lucroHoje * irRate).toFixed(2));
+        const atualLiquido = Number((atualBruto - irHoje).toFixed(2));
+
+        const matYear = parseTitleMaturityYear(lot.title);
+        const matDate = new Date(matYear, 2, 1); // 01/03/YYYY
+        const monthsRem = Math.max(1, (matDate.getFullYear() - today.getFullYear()) * 12 + (matDate.getMonth() - today.getMonth()));
+        if (monthsRem > maxMonthsToMaturity) maxMonthsToMaturity = monthsRem;
+
+        let projBruto = atualBruto;
+        for (let m = 1; m <= monthsRem; m++) {
+          const b3Fee = (b3Exempt && projBruto <= 10000) ? 0 : Math.max(0, projBruto - (b3Exempt ? 10000 : 0)) * b3MonthlyRate;
+          projBruto = projBruto * (1 + monthlyRate) - b3Fee;
+        }
+        const totalDaysAtMat = diffDays + monthsRem * 30;
+        const irRateMat = getRegressiveIRRate(totalDaysAtMat);
+        const lucroMat = Math.max(0, projBruto - investido);
+        const projLiquido = Number((projBruto - lucroMat * irRateMat).toFixed(2));
+
+        totalCotas += cotas;
+        totalInvestido += investido;
+        valorAtualBruto += atualBruto;
+        irHojeTotal += irHoje;
+        totalVencBruto += projBruto;
+        totalVencLiquido += projLiquido;
+
+        return {
+          ...lot,
+          diffDays,
+          irRate,
+          atualBruto,
+          atualLiquido,
+          projBruto: Number(projBruto.toFixed(2)),
+          projLiquido,
+          monthsRem
+        };
+      });
+
+      const valorAtualLiquido = Number((valorAtualBruto - irHojeTotal).toFixed(2));
+      const puMedio = totalCotas > 0 ? totalInvestido / totalCotas : puAtual;
+      const rendMesAtual = Number((valorAtualBruto * monthlyRate).toFixed(2));
+
+      return {
+        puAtual,
+        selicRate: Number(ks.selicRate || 10.5),
+        monthlyRate,
+        b3MonthlyRate,
+        b3Exempt,
+        horizon: ks.horizon || '12m',
+        totalCotas: Number(totalCotas.toFixed(4)),
+        totalInvestido: Number(totalInvestido.toFixed(2)),
+        valorAtualBruto: Number(valorAtualBruto.toFixed(2)),
+        valorAtualLiquido,
+        irHojeTotal: Number(irHojeTotal.toFixed(2)),
+        totalVencBruto: Number(totalVencBruto.toFixed(2)),
+        totalVencLiquido: Number(totalVencLiquido.toFixed(2)),
+        puMedio: Number(puMedio.toFixed(2)),
+        rendMesAtual,
+        maxMonthsToMaturity,
+        lots: enrichedLots
+      };
+    }
+
+    function setKaylaHorizon(hz) {
+      state.kaylaSelic.horizon = hz;
+      saveState();
+      renderKaylaSection();
+    }
+
+    function updateKaylaSettings() {
+      const pu = Number(document.getElementById('kayla-pu-atual-input').value || 0);
+      const selic = Number(document.getElementById('kayla-selic-input').value || 0);
+      const b3 = document.getElementById('kayla-b3-exempt').checked;
+
+      if (pu > 0) state.kaylaSelic.puAtual = pu;
+      if (selic >= 0) state.kaylaSelic.selicRate = selic;
+      state.kaylaSelic.b3Exempt = b3;
+
+      saveState();
+      renderKaylaSection();
+      showToast('Cotação e parâmetros da Kayla atualizados!');
+    }
+
+    function renderKaylaSection() {
+      const sum = computeKaylaSummary();
+      const kaylaMetaObj = state.investments.find(i => i.isKaylaSynced || i.id === 'kayla');
+      const goalVal = kaylaMetaObj ? Number(kaylaMetaObj.goal || 45000) : 45000;
+      const goalPct = goalVal > 0 ? (sum.valorAtualLiquido / goalVal) * 100 : 0;
+
+      document.getElementById('kayla-pu-atual-input').value = sum.puAtual.toFixed(2);
+      document.getElementById('kayla-selic-input').value = sum.selicRate.toFixed(2);
+      document.getElementById('kayla-b3-exempt').checked = sum.b3Exempt;
+
+      document.getElementById('kayla-kpi-cotas').textContent = fmtNum(sum.totalCotas, 4);
+      document.getElementById('kayla-kpi-lotes').textContent = `${sum.lots.length} compra(s) • PU médio ${fmtBRL(sum.puMedio)}`;
+
+      document.getElementById('kayla-kpi-atual').textContent = fmtBRL(sum.valorAtualBruto);
+      document.getElementById('kayla-kpi-investido').textContent = `Investido: ${fmtBRL(sum.totalInvestido)} • Líq. hoje: ${fmtBRL(sum.valorAtualLiquido)}`;
+
+      document.getElementById('kayla-kpi-venc-liq').textContent = fmtBRL(sum.totalVencLiquido);
+      document.getElementById('kayla-kpi-venc-sub').textContent = `Bruto venc.: ${fmtBRL(sum.totalVencBruto)} (cotas vigentes)`;
+
+      document.getElementById('kayla-kpi-rent-mes').textContent = `${fmtBRL(sum.rendMesAtual)}/mês`;
+      document.getElementById('kayla-kpi-rent-pct').textContent = `${fmtPct(sum.monthlyRate * 100, 2)} a.m. • Meta: ${fmtPct(goalPct, 1)}`;
+
+      // Botões de horizonte
+      const btn12 = document.getElementById('kayla-hz-12');
+      const btnMat = document.getElementById('kayla-hz-mat');
+      btn12.className = sum.horizon === '12m'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#820AD1] text-white transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      btnMat.className = sum.horizon === 'maturity'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#820AD1] text-white transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+
+      // Projeção mensal EXCLUSIVAMENTE das cotas vigentes (sem aportes futuros)
+      const horizonMonths = sum.horizon === '12m' ? 12 : Math.min(84, sum.maxMonthsToMaturity);
+      const labels = [];
+      const investidoSeries = [];
+      const brutoSeries = [];
+      const liquidoSeries = [];
+      const rendMensalBRL = [];
+      const rendMensalPct = [];
+
+      let curSaldo = sum.valorAtualBruto;
+      const baseDate = new Date();
+
+      for (let m = 1; m <= horizonMonths; m++) {
+        const d = new Date(baseDate.getFullYear(), baseDate.getMonth() + m, 1);
+        const lbl = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getFullYear()).slice(-2)}`;
+        labels.push(lbl);
+
+        const b3Fee = (sum.b3Exempt && curSaldo <= 10000) ? 0 : Math.max(0, curSaldo - (sum.b3Exempt ? 10000 : 0)) * sum.b3MonthlyRate;
+        const grossGainMonth = curSaldo * sum.monthlyRate - b3Fee;
+        const nextSaldo = curSaldo + grossGainMonth;
+
+        const avgDays = 30 + m * 30;
+        const irRate = getRegressiveIRRate(avgDays);
+        const totalProfit = Math.max(0, nextSaldo - sum.totalInvestido);
+        const netSaldo = nextSaldo - totalProfit * irRate;
+
+        investidoSeries.push(sum.totalInvestido);
+        brutoSeries.push(Number(nextSaldo.toFixed(2)));
+        liquidoSeries.push(Number(netSaldo.toFixed(2)));
+        rendMensalBRL.push(Number(grossGainMonth.toFixed(2)));
+        rendMensalPct.push(Number(((curSaldo > 0 ? (grossGainMonth / curSaldo) * 100 : 0)).toFixed(3)));
+
+        curSaldo = nextSaldo;
+      }
+
+      const ctxEvol = document.getElementById('chart-kayla-evol').getContext('2d');
+      if (chartKaylaEvol) chartKaylaEvol.destroy();
+      chartKaylaEvol = new Chart(ctxEvol, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Saldo Bruto (R$)', data: brutoSeries, borderColor: '#a855f7', backgroundColor: 'rgba(168,85,247,0.14)', tension: 0.3, fill: true },
+            { label: 'Saldo Líquido Pós-IR (R$)', data: liquidoSeries, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)', tension: 0.3, fill: true },
+            { label: 'Valor Investido (R$)', data: investidoSeries, borderColor: '#64748b', borderDash: [5, 5], tension: 0, fill: false }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.4)' } }
+          }
+        }
+      });
+
+      const ctxRent = document.getElementById('chart-kayla-rent').getContext('2d');
+      if (chartKaylaRent) chartKaylaRent.destroy();
+      chartKaylaRent = new Chart(ctxRent, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Rendimento no Mês (R$)', data: rendMensalBRL, backgroundColor: '#820AD1', borderRadius: 5, yAxisID: 'y' },
+            { label: 'Rentabilidade (% a.m.)', data: rendMensalPct, type: 'line', borderColor: '#38bdf8', tension: 0.25, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+            y: { position: 'left', ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.4)' } },
+            y1: { position: 'right', ticks: { color: '#38bdf8', font: { size: 10 } }, grid: { display: false } }
+          }
+        }
+      });
+
+      // Tabela de lotes
+      const tbody = document.getElementById('kayla-lots-tbody');
+      tbody.innerHTML = sum.lots.map(lot => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="py-2.5 px-3 whitespace-nowrap text-slate-300">${fmtDateBR(lot.date)}</td>
+          <td class="py-2.5 px-3">
+            <div class="font-bold text-white">${escapeHtml(lot.title)}</div>
+            <div class="text-[10px] text-slate-400">${escapeHtml(lot.institution)} • ${escapeHtml(lot.rate || '')} ${lot.affectBalance ? `• <span class="text-amber-300">Debitado (${escapeHtml(lot.cycle || '')})</span>` : ''}</div>
+          </td>
+          <td class="py-2.5 px-3 text-right font-bold text-purple-300">${fmtNum(lot.cotas, 4)}</td>
+          <td class="py-2.5 px-3 text-right text-slate-300">${fmtBRL(lot.puCompra)}</td>
+          <td class="py-2.5 px-3 text-right text-slate-200">${fmtBRL(lot.valorInvestido)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-white">${fmtBRL(lot.atualBruto)}</td>
+          <td class="py-2.5 px-3 text-center whitespace-nowrap text-slate-400">${lot.diffDays}d (${fmtPct(lot.irRate * 100, 1)})</td>
+          <td class="py-2.5 px-3 text-right font-bold text-sky-300">${fmtBRL(lot.atualLiquido)}</td>
+          <td class="py-2.5 px-3 text-right font-extrabold text-emerald-400">${fmtBRL(lot.projLiquido)}</td>
+          <td class="py-2.5 px-3 text-center whitespace-nowrap">
+            <button type="button" onclick="openKaylaLotModal(${lot.id})" class="text-sky-400 hover:underline font-bold px-1.5">Editar</button>
+            <button type="button" onclick="deleteKaylaLot(${lot.id})" class="text-rose-400 hover:underline font-bold px-1.5">Excluir</button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('kayla-lots-tfoot').innerHTML = `
+        <tr class="text-white">
+          <td colspan="2" class="py-3 px-3 text-slate-300">TOTAL CONSOLIDADO (${sum.lots.length} compra(s))</td>
+          <td class="py-3 px-3 text-right text-purple-300">${fmtNum(sum.totalCotas, 4)}</td>
+          <td class="py-3 px-3 text-right text-slate-400">Méd. ${fmtBRL(sum.puMedio)}</td>
+          <td class="py-3 px-3 text-right">${fmtBRL(sum.totalInvestido)}</td>
+          <td class="py-3 px-3 text-right">${fmtBRL(sum.valorAtualBruto)}</td>
+          <td class="py-3 px-3 text-center text-slate-400">IR Hoje ${fmtBRL(sum.irHojeTotal)}</td>
+          <td class="py-3 px-3 text-right text-sky-300">${fmtBRL(sum.valorAtualLiquido)}</td>
+          <td class="py-3 px-3 text-right text-emerald-400">${fmtBRL(sum.totalVencLiquido)}</td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    // Modal Compra de Cota Kayla
+    function toggleCustomTitle() {
+      const sel = document.getElementById('klot-title-select').value;
+      document.getElementById('klot-custom-title-wrap').classList.toggle('hidden', sel !== 'CUSTOM');
+    }
+
+    function calcKaylaFromPU() {
+      const pu = Number(document.getElementById('klot-pu').value || 0);
+      const val = Number(document.getElementById('klot-value').value || 0);
+      if (pu > 0 && val > 0) {
+        document.getElementById('klot-cotas').value = (val / pu).toFixed(4);
+      }
+    }
+
+    function calcKaylaFromValue() {
+      const pu = Number(document.getElementById('klot-pu').value || 0);
+      const val = Number(document.getElementById('klot-value').value || 0);
+      if (pu > 0 && val > 0) {
+        document.getElementById('klot-cotas').value = (val / pu).toFixed(4);
+      }
+    }
+
+    function calcKaylaFromCotas() {
+      const pu = Number(document.getElementById('klot-pu').value || 0);
+      const cotas = Number(document.getElementById('klot-cotas').value || 0);
+      if (pu > 0 && cotas > 0) {
+        document.getElementById('klot-value').value = (pu * cotas).toFixed(2);
+      }
+    }
+
+    function openKaylaLotModal(editId) {
+      const modal = document.getElementById('kayla-lot-modal');
+      document.getElementById('klot-edit-id').value = editId || '';
+      const debitWrap = document.getElementById('klot-debit-wrap');
+
+      if (editId) {
+        const lot = state.kaylaSelic.lots.find(x => Number(x.id) === Number(editId));
+        if (!lot) return;
+        document.getElementById('klot-modal-title').textContent = 'Editar Compra de Cota • Kayla';
+        document.getElementById('klot-date').value = lot.date;
+        document.getElementById('klot-inst').value = lot.institution || 'Nubank';
+        const sel = document.getElementById('klot-title-select');
+        const opts = Array.from(sel.options).map(o => o.value);
+        if (opts.includes(lot.title)) {
+          sel.value = lot.title;
+          document.getElementById('klot-custom-title-wrap').classList.add('hidden');
+        } else {
+          sel.value = 'CUSTOM';
+          document.getElementById('klot-custom-title-wrap').classList.remove('hidden');
+          document.getElementById('klot-title-custom').value = lot.title;
+        }
+        document.getElementById('klot-rate').value = lot.rate || 'Selic + 0,08%';
+        document.getElementById('klot-pu').value = Number(lot.puCompra).toFixed(2);
+        document.getElementById('klot-value').value = Number(lot.valorInvestido).toFixed(2);
+        document.getElementById('klot-cotas').value = Number(lot.cotas).toFixed(4);
+        document.getElementById('klot-note').value = lot.note || '';
+        debitWrap.classList.add('hidden');
+      } else {
+        document.getElementById('klot-modal-title').textContent = 'Registrar Compra de Cota • Kayla';
+        document.getElementById('klot-date').value = todayISO();
+        document.getElementById('klot-inst').value = 'Nubank';
+        document.getElementById('klot-title-select').value = 'Tesouro Selic 2031 (01/03/2031)';
+        document.getElementById('klot-custom-title-wrap').classList.add('hidden');
+        document.getElementById('klot-rate').value = 'Selic + 0,08%';
+        document.getElementById('klot-pu').value = Number(state.kaylaSelic.puAtual || 17000).toFixed(2);
+        document.getElementById('klot-value').value = '';
+        document.getElementById('klot-cotas').value = '';
+        document.getElementById('klot-note').value = '';
+        document.getElementById('klot-debit-saldo').checked = true;
+        debitWrap.classList.remove('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeKaylaLotModal() {
+      const modal = document.getElementById('kayla-lot-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('kayla-lot-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('klot-edit-id').value;
+      const date = document.getElementById('klot-date').value || todayISO();
+      const inst = document.getElementById('klot-inst').value.trim() || 'Nubank';
+      const titleSel = document.getElementById('klot-title-select').value;
+      const title = titleSel === 'CUSTOM'
+        ? (document.getElementById('klot-title-custom').value.trim() || 'Tesouro Selic 2031')
+        : titleSel;
+      const rate = document.getElementById('klot-rate').value.trim() || 'Selic';
+      const pu = Number(document.getElementById('klot-pu').value || 0);
+      const val = Number(document.getElementById('klot-value').value || 0);
+      const cotas = Number(document.getElementById('klot-cotas').value || 0);
+      const note = document.getElementById('klot-note').value.trim();
+      const debitSaldo = document.getElementById('klot-debit-saldo').checked;
+
+      if (pu <= 0 || val <= 0 || cotas <= 0) {
+        showToast('Preencha corretamente PU, valor e quantidade de cotas.', true);
+        return;
+      }
+
+      if (editId) {
+        const lot = state.kaylaSelic.lots.find(x => Number(x.id) === Number(editId));
+        if (lot) {
+          lot.date = date;
+          lot.institution = inst;
+          lot.title = title;
+          lot.rate = rate;
+          lot.puCompra = pu;
+          lot.valorInvestido = val;
+          lot.cotas = Number(cotas.toFixed(4));
+          lot.note = note;
+        }
+        saveState();
+        closeKaylaLotModal();
+        renderKaylaSection();
+        showToast('Lote da Kayla atualizado!');
+        return;
+      }
+
+      const maxLotId = state.kaylaSelic.lots.reduce((m, l) => Math.max(m, Number(l.id || 0)), 0);
+      const newLotId = maxLotId + 1;
+      state.kaylaSelic.lots.push({
+        id: newLotId,
+        date,
+        title,
+        institution: inst,
+        cotas: Number(cotas.toFixed(4)),
+        puCompra: pu,
+        valorInvestido: val,
+        rate,
+        note,
+        affectBalance: debitSaldo,
+        cycle: state.currentCycle
+      });
+
+      const maxHId = state.investmentHistory.reduce((m, h) => Math.max(m, Number(h.id || 0)), 0);
+      state.investmentHistory.push({
+        id: maxHId + 1,
+        date,
+        invId: 'kayla',
+        invName: 'Aniversário da Kayla 15 anos',
+        type: 'aporte',
+        value: val,
+        note: `Compra ${fmtNum(cotas, 4)} cota(s) ${title} (${inst})`,
+        affectBalance: debitSaldo,
+        cycle: state.currentCycle,
+        kaylaLotId: newLotId
+      });
+
+      saveState();
+      closeKaylaLotModal();
+      renderKaylaSection();
+      showToast(debitSaldo ? `Compra de cota registrada e debitada de ${state.currentCycle}!` : 'Compra de cota registrada!');
+    });
+
+    function deleteKaylaLot(lotId) {
+      const lot = state.kaylaSelic.lots.find(x => Number(x.id) === Number(lotId));
+      if (!lot) return;
+
+      state.kaylaSelic.lots = state.kaylaSelic.lots.filter(x => Number(x.id) !== Number(lotId));
+
+      // Remove ou estorna histórico vinculado para devolver automaticamente ao Saldo Livre
+      const histIdx = state.investmentHistory.findIndex(h => Number(h.kaylaLotId) === Number(lotId));
+      if (histIdx >= 0) {
+        state.investmentHistory.splice(histIdx, 1);
+      } else if (lot.affectBalance) {
+        const maxHId = state.investmentHistory.reduce((m, h) => Math.max(m, Number(h.id || 0)), 0);
+        state.investmentHistory.push({
+          id: maxHId + 1,
+          date: todayISO(),
+          invId: 'kayla',
+          invName: 'Aniversário da Kayla 15 anos',
+          type: 'resgate',
+          value: Number(lot.valorInvestido),
+          note: `Estorno exclusão lote ${lot.title}`,
+          affectBalance: true,
+          cycle: lot.cycle || state.currentCycle
+        });
+      }
+
+      saveState();
+      renderKaylaSection();
+      showToast('Lote excluído e saldo estornado!');
+    }
+
+    // ----- 5.3 FINANCIAMENTOS -----
+    function renderFinanciamentosSection() {
+      const bens = [
+        {
+          name: 'Apartamento',
+          paidCount: 175,
+          totalCount: 360,
+          installment: 815.52,
+          balance: 150871.00,
+          dueDay: 'Dia 15',
+          note: '48,6% das parcelas pagas • Em dia'
+        },
+        {
+          name: 'Terreno',
+          paidCount: 0,
+          totalCount: 180,
+          installment: 400.10,
+          balance: 138068.00,
+          dueDay: 'Dia 20',
+          note: '1ª a 15ª parc. R$ 400,10 • 16ª em Mar/28: R$ 800,40'
+        },
+        {
+          name: 'Carro',
+          paidCount: 51,
+          totalCount: 60,
+          installment: 1022.00,
+          balance: 9198.00,
+          dueDay: 'Dia 20',
+          note: '85,0% pago (60ª antecipada) • Quita em Ago/2027'
+        }
+      ];
+
+      document.getElementById('financing-grid').innerHTML = bens.map(b => {
+        const pct = (b.paidCount / b.totalCount) * 100;
+        return `
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-white">${b.name}</h3>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">${b.paidCount}/${b.totalCount} pagas</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <div>
+                <div class="text-[11px] text-slate-400">Parcela Mensal (${b.dueDay})</div>
+                <div class="text-lg font-extrabold text-amber-300">${fmtBRL(b.installment)}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] text-slate-400">Saldo Devedor Est.</div>
+                <div class="text-sm font-bold text-slate-200">${fmtBRL(b.balance)}</div>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div style="width:${pct.toFixed(1)}%" class="bg-emerald-500 h-full"></div>
+            </div>
+            <div class="text-[11px] text-slate-400">${b.note}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== MODAL RENDA LÍQUIDA ====================
+    function openIncomeModal() {
+      const inc = state.incomes[state.currentCycle] || { base: 8621.58, extra: 0, total: 8621.58 };
+      document.getElementById('inc-base').value = Number(inc.base).toFixed(2);
+      document.getElementById('inc-extra').value = Number(inc.extra || 0).toFixed(2);
+      document.getElementById('inc-scope').value = 'current';
+      const modal = document.getElementById('income-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeIncomeModal() {
+      const modal = document.getElementById('income-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('income-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const base = Number(document.getElementById('inc-base').value || 0);
+      const extra = Number(document.getElementById('inc-extra').value || 0);
+      const total = Number((base + extra).toFixed(2));
+      const scope = document.getElementById('inc-scope').value;
+
+      const idx = CYCLES.findIndex(c => c.key === state.currentCycle);
+      const targetCycles = scope === 'future' && idx >= 0
+        ? CYCLES.slice(idx).map(c => c.key)
+        : [state.currentCycle];
+
+      targetCycles.forEach(cy => {
+        state.incomes[cy] = { base, extra, total };
+      });
+
+      saveState();
+      closeIncomeModal();
+      renderAll();
+      showToast(`Renda atualizada para ${fmtBRL(total)}!`);
+
+      if (state.scriptUrl) {
+        fetch(state.scriptUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'update_renda', competencias: targetCycles, base, extra, valor: total })
+        }).catch(() => {});
+      }
+    });
+
+    // ==================== SINCRONIZAÇÃO GOOGLE SHEETS & BACKUP ====================
+    function openSyncModal() {
+      document.getElementById('sync-url-input').value = state.scriptUrl || '';
+      const found = LEGACY_KEYS.filter(k => Boolean(localStorage.getItem(k)));
+      document.getElementById('legacy-status-box').textContent = found.length
+        ? `Versões anteriores detectadas neste dispositivo: ${found.join(', ')}. Clique em "Recuperar Bens & Fixas" se precisar reimportar algum dado antigo.`
+        : 'Nenhuma versão antiga pendente — seus dados estão consolidados na base permanente.';
+      const modal = document.getElementById('sync-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSyncModal() {
+      const modal = document.getElementById('sync-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveSyncUrl() {
+      const url = document.getElementById('sync-url-input').value.trim();
+      state.scriptUrl = url;
+      saveState();
+      updateSyncStatusBadge();
+      document.getElementById('sync-feedback').textContent = url
+        ? 'URL do Google Apps Script salva com sucesso! Clique em "Puxar da Planilha (Sync)" para validar.'
+        : 'URL removida. Operando em modo local protegido.';
+      showToast(url ? 'URL salva!' : 'URL removida.');
+    }
+
+    function copyAppsScriptCode() {
+      const ta = document.createElement('textarea');
+      ta.value = APPS_SCRIPT_CODE;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Código do Google Apps Script copiado!');
+    }
+
+    async function pushTransactionsToSheets(batch) {
+      if (!state.scriptUrl || !batch.length) return;
+      try {
+        const payload = {
+          action: 'add_lote',
+          lancamentos: batch.map(t => ({
+            data: fmtDateBR(t.data),
+            tipo: t.tipo,
+            cartao: t.cartao,
+            valor: t.valor,
+            responsavel: t.responsavel,
+            descricao: t.descricao,
+            categoria: t.categoria,
+            ciclo: t.ciclo,
+            parcela: t.parcela
+          }))
+        };
+        await fetch(state.scriptUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {}
+    }
+
+    async function pullFromSheets() {
+      const url = (document.getElementById('sync-url-input').value || state.scriptUrl || '').trim();
+      if (!url) {
+        showToast('Cole a URL /exec do Apps Script primeiro.', true);
+        return;
+      }
+      state.scriptUrl = url;
+      saveState();
+
+      const btn = document.getElementById('btn-pull-sheets');
+      const fb = document.getElementById('sync-feedback');
+      btn.disabled = true;
+      btn.textContent = 'Sincronizando...';
+      fb.textContent = 'Conectando ao Google Sheets...';
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data || !data.ok || !Array.isArray(data.lancamentos) || data.lancamentos.length === 0) {
+          fb.textContent = 'A planilha retornou lista vazia ou inválida. Seus dados locais foram mantidos intactos.';
+          showToast('Nenhum lançamento novo na resposta.', true);
+          return;
+        }
+
+        const incomingReals = data.lancamentos.map((r, i) => ({
+          id: i + 1,
+          data: r.data,
+          tipo: r.tipo || 'Débito / Pix',
+          cartao: r.cartao || 'Conta Corrente',
+          valor: Number(r.valor || 0),
+          responsavel: r.responsavel || 'Próprio',
+          descricao: r.descricao || '',
+          categoria: normalizeCategory(r.categoria),
+          ciclo: r.ciclo || '',
+          competencia: inferCompetencyFromTx(r),
+          parcela: r.parcela || 'À vista',
+          projetado: false
+        }));
+
+        const projTxs = expandProjectedInstallments(incomingReals);
+        state.txs = [...incomingReals, ...projTxs];
+        saveState();
+        renderAll();
+        fb.textContent = `Sincronização concluída! ${incomingReals.length} lançamentos reais e ${projTxs.length} parcelas futuras carregadas. Suas Contas Fixas pagas e Bens foram preservados.`;
+        showToast(`Sincronizado: ${incomingReals.length} lançamentos!`);
+      } catch (err) {
+        fb.textContent = 'Não foi possível ler a URL (verifique se a implantação está como "Qualquer pessoa"). Seus dados locais estão intactos.';
+        showToast('Erro ao conectar ao Apps Script.', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Puxar da Planilha (Sync)';
+      }
+    }
+
+    function runManualLegacyRecovery() {
+      const res = recoverFromLegacyStorage(state);
+      const dedup = deduplicateFixedByCycle(state.fixedByCycle, buildDefaultFixedByCycle());
+      state.fixedByCycle = dedup.map;
+      saveState();
+      renderAll();
+      const msg = res.totalRecovered > 0
+        ? `Recuperação concluída: ${res.totalRecovered} registro(s) restaurado(s) sem duplicar contas fixas!`
+        : 'Nenhum dado novo pendente nas versões anteriores deste navegador.';
+      document.getElementById('sync-feedback').textContent = msg;
+      showToast(msg);
+    }
+
+    function restoreFullSeedBase() {
+      const merged = mergeRealTransactions(state.txs, SEED_REAL.map(unpackTx));
+      state.txs = merged.txs;
+      saveState();
+      renderAll();
+      const msg = `Base oficial verificada (${merged.added} lançamento(s) adicionado(s)). Bens e Contas Fixas pagas preservados!`;
+      document.getElementById('sync-feedback').textContent = msg;
+      showToast(msg);
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup-gestao-kleison-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Backup .json exportado com sucesso!');
+    }
+
+    function handleImportBackup(evt) {
+      const file = evt.target.files && evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (!imported || typeof imported !== 'object') throw new Error('Arquivo inválido');
+          const def = buildDefaultState();
+          const dedup = deduplicateFixedByCycle(imported.fixedByCycle || def.fixedByCycle, def.fixedByCycle);
+          state = {
+            ...def,
+            ...imported,
+            fixedByCycle: dedup.map,
+            schemaVersion: SCHEMA_VERSION
+          };
+          saveState();
+          renderAll();
+          closeSyncModal();
+          showToast('Backup restaurado com sucesso!');
+        } catch (err) {
+          showToast('Erro ao importar backup JSON.', true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== INICIALIZAÇÃO ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      initSelectors();
+      renderAll();
+      if (window._autoRecoveryDetails && window._autoRecoveryDetails.length > 0) {
+        showToast(`Atualizado com integridade: ${window._autoRecoveryDetails.join(' • ')}.`);
+      }
+    });
+  </script>
+</body>
+</html>
