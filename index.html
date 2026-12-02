@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gestão Financeira • Kleison (v7)</title>
+  <title>Gestão Financeira • Kleison</title>
   <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -44,7 +44,7 @@
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">Gestão Financeira • Kleison</h1>
           <p class="text-[11px] text-slate-400 truncate flex items-center gap-1.5">
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
-            <span id="sync-status-text">Base v7 carregada</span>
+            <span id="sync-status-text">Persistência contínua ativa</span>
           </p>
         </div>
       </div>
@@ -855,8 +855,8 @@
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xl p-5 space-y-4 my-auto shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div>
-          <h3 class="text-sm font-extrabold text-white">Sincronização Bidirecional • Google Sheets</h3>
-          <p class="text-[11px] text-slate-400">Proteção ativa contra dados zerados (v7)</p>
+          <h3 class="text-sm font-extrabold text-white">Sincronização &amp; Integridade de Dados</h3>
+          <p class="text-[11px] text-slate-400">Persistência permanente • Preserva Contas Fixas, Bens, Cotas e Familiares</p>
         </div>
         <button type="button" onclick="closeSyncModal()" class="text-slate-400 hover:text-white text-lg font-bold px-2">&times;</button>
       </div>
@@ -870,12 +870,29 @@
           <button type="button" id="btn-pull-sheets" onclick="pullFromSheets()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Puxar da Planilha (Sync)</button>
           <button type="button" onclick="copyAppsScriptCode()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">Copiar Código Apps Script</button>
         </div>
+
+        <!-- Recuperação de Versões Anteriores & Backup Completo -->
+        <div class="pt-3 border-t border-slate-800 space-y-2.5">
+          <div class="text-xs font-bold text-emerald-300">Integridade, Recuperação &amp; Backup Completo</div>
+          <div id="legacy-status-box" class="text-[11px] text-slate-400 bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+            Verificando versões anteriores salvas neste navegador...
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="runManualLegacyRecovery()" class="px-3.5 py-2 rounded-xl bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/40 text-purple-200 text-xs font-bold transition">Recuperar Bens &amp; Fixas (Versão Anterior)</button>
+            <button type="button" onclick="exportBackupJson()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition">Exportar Backup (.json)</button>
+            <label class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 text-xs font-bold transition cursor-pointer">
+              <span>Importar Backup (.json)</span>
+              <input type="file" id="import-backup-input" accept=".json,application/json" class="hidden" onchange="handleImportBackup(event)" />
+            </label>
+          </div>
+        </div>
+
         <div class="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
-          <span class="text-[11px] text-slate-400">Precisa recarregar a base oficial de 02/12/2026 (119 reais + 66 projetadas)?</span>
-          <button type="button" onclick="restoreFullSeedBase()" class="px-3.5 py-2 rounded-xl bg-amber-600/20 hover:bg-amber-600/35 border border-amber-500/40 text-amber-300 text-xs font-bold transition">Restaurar Base Completa (Planilha)</button>
+          <span class="text-[11px] text-slate-400">Recarregar lançamentos oficiais sem perder Bens nem Contas Fixas pagas:</span>
+          <button type="button" onclick="restoreFullSeedBase()" class="px-3.5 py-2 rounded-xl bg-amber-600/20 hover:bg-amber-600/35 border border-amber-500/40 text-amber-300 text-xs font-bold transition">Mesclar Lançamentos da Base</button>
         </div>
         <div id="sync-feedback" class="text-xs text-slate-300 bg-slate-950 border border-slate-800 rounded-xl p-3 leading-relaxed">
-          Configure a URL `/exec` acima para sincronizar lançamentos e renda em tempo real. Caso o retorno esteja vazio ou falhe, seus dados locais permanecem protegidos.
+          Configure a URL `/exec` acima para sincronizar lançamentos e renda em tempo real. Suas Contas Fixas pagas, aportes de Bens, cotas da Kayla e status de Familiares ficam sempre protegidos.
         </div>
       </div>
     </div>
@@ -901,7 +918,10 @@
 
   <!-- ================= JAVASCRIPT COMPLETO (v7) ================= -->
   <script>
+    // Chave permanente definitiva (não alterar em futuras atualizações para manter integridade contínua)
     const STORAGE_KEY = 'gf_kleison_v7';
+    const SCHEMA_VERSION = 2;
+    const LEGACY_KEYS = ['gf_kleison_v6', 'gf_kleison_v5', 'gf_kleison_v4', 'gf_kleison_v3', 'gf_kleison_v2', 'gf_kleison_v1'];
     const TODAY_ISO = '2026-12-02';
 
     const CYCLES = [
@@ -1341,6 +1361,7 @@
 
     function buildDefaultState() {
       return {
+        schemaVersion: SCHEMA_VERSION,
         activeCycle: 'Dez/26',
         activeTab: 'resumo',
         activeBensSubtab: 'investimentos',
@@ -1363,65 +1384,407 @@
     let state = null;
     let charts = { categories: null, evolution: null, kaylaEvol: null, kaylaRent: null };
 
-    // ==================== PERSISTÊNCIA BLINDADA (gf_kleison_v7) ====================
+    // ==================== PERSISTÊNCIA BLINDADA & RECUPERAÇÃO NÃO-DESTRUTIVA ====================
+    function normFixedName(name) {
+      return String(name || '')
+        .toLowerCase()
+        .replace(/\(parc[^)]*\)/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function invHistorySig(h) {
+      return `${String(h.date || '')}|${String(h.invId || '')}|${String(h.type || 'aporte')}|${Number(h.value || 0).toFixed(2)}|${String(h.note || '').trim().toLowerCase()}`;
+    }
+
+    function kaylaLotSig(l) {
+      return `${String(l.date || '')}|${String(l.title || '').trim().toLowerCase()}|${Number(l.cotas || 0).toFixed(4)}|${Number(l.valorInvestido || 0).toFixed(2)}`;
+    }
+
+    // Localiza todas as chaves anteriores no navegador ordenadas da mais recente para a mais antiga
+    function findAllLegacyStates() {
+      const seen = new Set([STORAGE_KEY]);
+      const orderedKeys = [...LEGACY_KEYS];
+      try {
+        Object.keys(localStorage).forEach(k => {
+          if (/^gf_kleison/i.test(k) && !seen.has(k) && !orderedKeys.includes(k)) {
+            orderedKeys.push(k);
+          }
+        });
+      } catch (e) {}
+
+      const found = [];
+      orderedKeys.forEach(key => {
+        if (seen.has(key)) return;
+        seen.add(key);
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (data && typeof data === 'object') {
+            found.push({ key, data });
+          }
+        } catch (e) {}
+      });
+      return found;
+    }
+
+    // Mescla Contas Fixas preservando status "Pago", valores editados e contas adicionadas manualmente
+    function mergeFixedByCycle(targetMap, legacyMap, defMap) {
+      let recoveredPaid = 0;
+      let recoveredCustom = 0;
+      const result = {};
+
+      CYCLES.forEach(c => {
+        const baseList = Array.isArray(targetMap[c]) && targetMap[c].length
+          ? targetMap[c].map(x => ({ ...x }))
+          : (defMap[c] || []).map(x => ({ ...x }));
+        const defList = defMap[c] || [];
+        const legList = legacyMap && Array.isArray(legacyMap[c]) ? legacyMap[c] : [];
+
+        legList.forEach(legItem => {
+          if (!legItem || !legItem.name) return;
+          const legNorm = normFixedName(legItem.name);
+          let match = baseList.find(b => normFixedName(b.name) === legNorm);
+          if (!match) {
+            match = baseList.find(b => Number(b.id) === Number(legItem.id) && normFixedName(b.name).slice(0, 8) === legNorm.slice(0, 8));
+          }
+
+          if (match) {
+            const defItem = defList.find(d => normFixedName(d.name) === legNorm);
+            if (legItem.paid && !match.paid) {
+              match.paid = true;
+              recoveredPaid++;
+            }
+            const legVal = Number(legItem.value);
+            const curVal = Number(match.value);
+            const defVal = defItem ? Number(defItem.value) : curVal;
+            if (!isNaN(legVal) && legVal >= 0 && Math.abs(curVal - defVal) < 0.005 && Math.abs(legVal - defVal) >= 0.005) {
+              match.value = Number(legVal.toFixed(2));
+              recoveredCustom++;
+            }
+            if (legItem.due && defItem && match.due === defItem.due && legItem.due !== defItem.due) {
+              match.due = legItem.due;
+            }
+          } else {
+            const nextId = Math.max(...baseList.map(x => Number(x.id) || 0), 0) + 1;
+            baseList.push({
+              id: nextId,
+              name: String(legItem.name),
+              due: String(legItem.due || 'Mensal'),
+              value: Number(Number(legItem.value || 0).toFixed(2)),
+              paid: Boolean(legItem.paid)
+            });
+            recoveredCustom++;
+          }
+        });
+
+        result[c] = baseList;
+      });
+
+      return { map: result, recoveredPaid, recoveredCustom };
+    }
+
+    // Mescla Investimentos (saldos, metas, novos objetivos) e Histórico de Movimentações
+    function mergeInvestmentsAndHistory(targetState, legacyObj, defState) {
+      let recoveredInv = 0;
+      let recoveredHist = 0;
+
+      const legacyInvs = Array.isArray(legacyObj.investments)
+        ? legacyObj.investments
+        : (Array.isArray(legacyObj.cofrinhos) ? legacyObj.cofrinhos : []);
+
+      const defById = {};
+      defState.investments.forEach(d => { defById[d.id] = d; });
+
+      legacyInvs.forEach(leg => {
+        if (!leg) return;
+        const legId = String(leg.id || '').trim();
+        const legNameLow = String(leg.name || '').toLowerCase();
+        let match = targetState.investments.find(x => x.id === legId);
+        if (!match && legNameLow.includes('casa')) match = targetState.investments.find(x => x.id === 'casa');
+        if (!match && legNameLow.includes('emerg')) match = targetState.investments.find(x => x.id === 'emergencia');
+        if (!match && legNameLow.includes('kayla')) match = targetState.investments.find(x => x.id === 'kayla');
+
+        if (match) {
+          const defItem = defById[match.id];
+          const isKayla = match.isKaylaSelic || match.id === 'kayla';
+          const legBal = Number(leg.balance ?? leg.saldo ?? leg.current);
+          const legGoal = Number(leg.goal ?? leg.meta);
+
+          // Restaura saldo atualizado pelo usuário se o atual ainda estiver no valor padrão inicial
+          if (!isKayla && !isNaN(legBal) && legBal >= 0 && defItem) {
+            const curIsDefault = Math.abs(Number(match.balance) - Number(defItem.balance)) < 0.005;
+            const legChanged = Math.abs(legBal - Number(defItem.balance)) >= 0.005;
+            if (curIsDefault && legChanged) {
+              match.balance = Number(legBal.toFixed(2));
+              recoveredInv++;
+            }
+          }
+          // Restaura meta editada pelo usuário
+          if (!isNaN(legGoal) && legGoal > 0 && defItem) {
+            const curGoalDefault = Math.abs(Number(match.goal) - Number(defItem.goal)) < 0.005;
+            const legGoalChanged = Math.abs(legGoal - Number(defItem.goal)) >= 0.005;
+            if (curGoalDefault && legGoalChanged) {
+              match.goal = Number(legGoal.toFixed(2));
+              recoveredInv++;
+            }
+          }
+          if (leg.subtitle && defItem && match.subtitle === defItem.subtitle && leg.subtitle !== defItem.subtitle && !isKayla) {
+            match.subtitle = String(leg.subtitle);
+          }
+        } else if (legId && leg.name) {
+          targetState.investments.push({
+            id: legId,
+            name: String(leg.name),
+            balance: Number(Number(leg.balance ?? leg.saldo ?? 0).toFixed(2)),
+            goal: Number(Number(leg.goal ?? leg.meta ?? 1000).toFixed(2)),
+            subtitle: String(leg.subtitle || ''),
+            color: leg.color || 'sky',
+            isKaylaSelic: Boolean(leg.isKaylaSelic)
+          });
+          recoveredInv++;
+        }
+      });
+
+      const legacyHist = Array.isArray(legacyObj.investmentHistory)
+        ? legacyObj.investmentHistory
+        : (Array.isArray(legacyObj.cofrinhoHistory) ? legacyObj.cofrinhoHistory : []);
+
+      if (!Array.isArray(targetState.investmentHistory)) targetState.investmentHistory = [];
+      const existingSigs = new Set(targetState.investmentHistory.map(invHistorySig));
+      let nextHistId = Math.max(...targetState.investmentHistory.map(x => Number(x.id) || 0), 0) + 1;
+
+      legacyHist.forEach(h => {
+        if (!h || Number(h.value || 0) <= 0) return;
+        const normalized = {
+          id: nextHistId,
+          lotId: h.lotId,
+          date: String(h.date || TODAY_ISO),
+          invId: String(h.invId || ''),
+          invName: String(h.invName || 'Investimento'),
+          type: h.type === 'resgate' ? 'resgate' : 'aporte',
+          value: Number(Number(h.value || 0).toFixed(2)),
+          note: String(h.note || ''),
+          affectBalance: Boolean(h.affectBalance),
+          cycle: String(h.cycle || normalizeCompetencia('', h.note || '', h.date || TODAY_ISO))
+        };
+        const sig = invHistorySig(normalized);
+        if (!existingSigs.has(sig)) {
+          existingSigs.add(sig);
+          targetState.investmentHistory.push(normalized);
+          nextHistId++;
+          recoveredHist++;
+        }
+      });
+
+      return { recoveredInv, recoveredHist };
+    }
+
+    // Mescla carteira Tesouro Selic da Kayla sem perder lotes editados ou novos
+    function mergeKaylaSelic(targetKayla, legacyKayla, defKayla) {
+      if (!legacyKayla || typeof legacyKayla !== 'object') return 0;
+      let recovered = 0;
+
+      if (Number(legacyKayla.puAtual) > 0 && Math.abs(Number(targetKayla.puAtual) - Number(defKayla.puAtual)) < 0.005 && Math.abs(Number(legacyKayla.puAtual) - Number(defKayla.puAtual)) >= 0.005) {
+        targetKayla.puAtual = Number(legacyKayla.puAtual);
+        recovered++;
+      }
+      if (Number(legacyKayla.selicEstAA) >= 0 && Math.abs(Number(targetKayla.selicEstAA) - Number(defKayla.selicEstAA)) < 0.005 && Math.abs(Number(legacyKayla.selicEstAA) - Number(defKayla.selicEstAA)) >= 0.005) {
+        targetKayla.selicEstAA = Number(legacyKayla.selicEstAA);
+        recovered++;
+      }
+      if (typeof legacyKayla.b3Exempt10k === 'boolean') {
+        targetKayla.b3Exempt10k = legacyKayla.b3Exempt10k;
+      }
+
+      const legLots = Array.isArray(legacyKayla.lots) ? legacyKayla.lots : [];
+      if (!legLots.length) return recovered;
+
+      const curLots = Array.isArray(targetKayla.lots) ? targetKayla.lots : [];
+      const curIsOnlyRef = curLots.length === 1 && curLots[0] && curLots[0].isReference && Math.abs(Number(curLots[0].valorInvestido) - 680) < 0.01;
+      const legHasRealChanges = legLots.length > 1 || legLots.some(l => l && (!l.isReference || Math.abs(Number(l.valorInvestido) - 680) >= 0.01 || Math.abs(Number(l.cotas) - 0.04) >= 0.0001));
+
+      if (curIsOnlyRef && legHasRealChanges) {
+        targetKayla.lots = legLots.map((l, idx) => ({ ...l, id: Number(l.id || (idx + 1)) }));
+        recovered += legLots.length;
+      } else if (legHasRealChanges) {
+        const sigs = new Set(curLots.map(kaylaLotSig));
+        let nextId = Math.max(...curLots.map(l => Number(l.id) || 0), 0) + 1;
+        legLots.forEach(l => {
+          if (!l || l.isReference) return;
+          const sig = kaylaLotSig(l);
+          if (!sigs.has(sig)) {
+            sigs.add(sig);
+            curLots.push({ ...l, id: nextId++ });
+            recovered++;
+          }
+        });
+        targetKayla.lots = curLots;
+      }
+
+      return recovered;
+    }
+
+    // Mescla lançamentos reais sem apagar lançamentos novos feitos pelo usuário
+    function mergeRealTransactions(currentTxs, extraTxs) {
+      const realCur = (currentTxs || []).filter(t => t && !t.projetado && Number(t.valor) > 0);
+      const realExtra = (extraTxs || []).filter(t => t && !t.projetado && Number(t.valor) > 0);
+      const sigs = new Set(realCur.map(txSignature));
+      let nextId = Math.max(...realCur.map(t => Number(t.id) || 0), 0) + 1;
+      let added = 0;
+
+      realExtra.forEach(t => {
+        const norm = {
+          id: nextId,
+          data: String(t.data || TODAY_ISO),
+          tipo: String(t.tipo || 'Débito / Pix'),
+          cartao: String(t.cartao || 'Conta Corrente'),
+          valor: Number(Number(t.valor).toFixed(2)),
+          responsavel: String(t.responsavel || 'Próprio'),
+          descricao: String(t.descricao || ''),
+          categoria: normalizeCategory(t.categoria),
+          ciclo: String(t.ciclo || ''),
+          competencia: CYCLES.includes(t.competencia) ? t.competencia : normalizeCompetencia(t.ciclo, t.descricao, t.data),
+          parcela: String(t.parcela || 'À vista'),
+          projetado: false
+        };
+        const sig = txSignature(norm);
+        if (!sigs.has(sig)) {
+          sigs.add(sig);
+          realCur.push(norm);
+          nextId++;
+          added++;
+        }
+      });
+
+      return { txs: expandProjectedInstallments(realCur), added };
+    }
+
+    // Executa recuperação completa e não-destrutiva a partir de todas as versões anteriores encontradas
+    function applyLegacyRecovery(targetState, defState, legacyEntries) {
+      const details = [];
+      let totalPaidFixas = 0, totalCustomFixas = 0, totalInv = 0, totalHist = 0, totalKayla = 0, totalFam = 0, totalInc = 0, totalTxs = 0;
+
+      legacyEntries.forEach(({ data: oldObj }) => {
+        if (!oldObj || typeof oldObj !== 'object') return;
+
+        // 1) URL do Apps Script
+        if (!targetState.scriptUrl && typeof oldObj.scriptUrl === 'string' && oldObj.scriptUrl.trim()) {
+          targetState.scriptUrl = oldObj.scriptUrl.trim();
+        }
+
+        // 2) Contas Fixas (pagas, valores editados e contas criadas)
+        if (oldObj.fixedByCycle && typeof oldObj.fixedByCycle === 'object') {
+          const fx = mergeFixedByCycle(targetState.fixedByCycle, oldObj.fixedByCycle, defState.fixedByCycle);
+          targetState.fixedByCycle = fx.map;
+          totalPaidFixas += fx.recoveredPaid;
+          totalCustomFixas += fx.recoveredCustom;
+        }
+
+        // 3) Investimentos (saldos, metas, novos objetivos) e Histórico de aportes
+        const invRes = mergeInvestmentsAndHistory(targetState, oldObj, defState);
+        totalInv += invRes.recoveredInv;
+        totalHist += invRes.recoveredHist;
+
+        // 4) Carteira Tesouro Selic • Kayla
+        if (oldObj.kaylaSelic) {
+          totalKayla += mergeKaylaSelic(targetState.kaylaSelic, oldObj.kaylaSelic, defState.kaylaSelic);
+        }
+
+        // 5) Familiares pagos
+        if (oldObj.familyPaid && typeof oldObj.familyPaid === 'object') {
+          Object.entries(oldObj.familyPaid).forEach(([k, v]) => {
+            if (v && !targetState.familyPaid[k]) {
+              targetState.familyPaid[k] = true;
+              totalFam++;
+            }
+          });
+        }
+
+        // 6) Renda Líquida editada
+        if (oldObj.incomes && typeof oldObj.incomes === 'object') {
+          CYCLES.forEach(c => {
+            const legInc = oldObj.incomes[c];
+            const curInc = targetState.incomes[c];
+            const defInc = defState.incomes[c];
+            if (legInc && Number(legInc.total) > 0 && curInc && defInc) {
+              const curIsDef = Math.abs(Number(curInc.total) - Number(defInc.total)) < 0.005;
+              const legChanged = Math.abs(Number(legInc.total) - Number(defInc.total)) >= 0.005;
+              if (curIsDef && legChanged) {
+                targetState.incomes[c] = {
+                  base: Number(Number(legInc.base || legInc.total).toFixed(2)),
+                  extra: Number(Number(legInc.extra || 0).toFixed(2)),
+                  total: Number(Number(legInc.total).toFixed(2))
+                };
+                totalInc++;
+              }
+            }
+          });
+        }
+
+        // 7) Lançamentos reais extras feitos localmente pelo usuário
+        if (Array.isArray(oldObj.txs) && oldObj.txs.length > 0) {
+          const txRes = mergeRealTransactions(targetState.txs, oldObj.txs);
+          targetState.txs = txRes.txs;
+          totalTxs += txRes.added;
+        }
+      });
+
+      if (totalPaidFixas > 0 || totalCustomFixas > 0) details.push(`Contas Fixas (${totalPaidFixas} pagas, ${totalCustomFixas} ajustes)`);
+      if (totalInv > 0 || totalHist > 0) details.push(`Bens/Investimentos (${totalInv} saldos/metas, ${totalHist} aportes)`);
+      if (totalKayla > 0) details.push(`Tesouro Selic Kayla (${totalKayla})`);
+      if (totalFam > 0) details.push(`Familiares pagos (${totalFam})`);
+      if (totalInc > 0) details.push(`Renda editada (${totalInc})`);
+      if (totalTxs > 0) details.push(`Lançamentos extras (${totalTxs})`);
+
+      return { recovered: details.length > 0, details };
+    }
+
     function loadState() {
       const def = buildDefaultState();
+      window._autoRecoveryDetails = [];
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
+        let merged = def;
+        let needsLegacyMigration = true;
+
         if (raw) {
           const parsed = JSON.parse(raw);
-          const merged = Object.assign({}, def, parsed);
+          merged = Object.assign({}, def, parsed);
           merged.incomes = Object.assign({}, def.incomes, parsed.incomes || {});
           merged.fixedByCycle = Object.assign({}, def.fixedByCycle, parsed.fixedByCycle || {});
+          merged.familyPaid = Object.assign({}, parsed.familyPaid || {});
           merged.kaylaSelic = Object.assign({}, def.kaylaSelic, parsed.kaylaSelic || {});
 
-          // Validação blindada contra dados zerados ou corrompidos
           const validTxs = Array.isArray(merged.txs)
             ? merged.txs.filter(t => t && typeof t.valor === 'number' && !isNaN(t.valor) && t.competencia)
             : [];
           merged.txs = validTxs.length >= 10 ? validTxs : def.txs;
 
           if (!Array.isArray(merged.investments) || !merged.investments.length) merged.investments = def.investments;
+          if (!Array.isArray(merged.investmentHistory)) merged.investmentHistory = def.investmentHistory;
           if (!Array.isArray(merged.kaylaSelic.lots)) merged.kaylaSelic.lots = def.kaylaSelic.lots;
           if (!CYCLES.includes(merged.activeCycle)) merged.activeCycle = 'Dez/26';
-          return merged;
+
+          needsLegacyMigration = Number(parsed.schemaVersion || 0) < SCHEMA_VERSION;
         }
 
-        // Migração seletiva de versões anteriores (v6, v5, v4): apenas scriptUrl, lotes customizados da Kayla e metas editadas
-        const oldKeys = ['gf_kleison_v6', 'gf_kleison_v5', 'gf_kleison_v4'];
-        for (let i = 0; i < oldKeys.length; i++) {
-          const oldRaw = localStorage.getItem(oldKeys[i]);
-          if (!oldRaw) continue;
-          try {
-            const oldObj = JSON.parse(oldRaw);
-            if (!def.scriptUrl && oldObj && typeof oldObj.scriptUrl === 'string' && oldObj.scriptUrl.trim()) {
-              def.scriptUrl = oldObj.scriptUrl.trim();
+        if (needsLegacyMigration) {
+          const legacyEntries = findAllLegacyStates();
+          if (legacyEntries.length > 0) {
+            const res = applyLegacyRecovery(merged, def, legacyEntries);
+            if (res.recovered) {
+              window._autoRecoveryDetails = res.details;
             }
-            if (oldObj && oldObj.kaylaSelic && Array.isArray(oldObj.kaylaSelic.lots) && oldObj.kaylaSelic.lots.length > 0) {
-              const hasCustom = oldObj.kaylaSelic.lots.some(l => l && !l.isReference);
-              if (hasCustom) {
-                def.kaylaSelic.lots = oldObj.kaylaSelic.lots;
-                if (oldObj.kaylaSelic.puAtual > 0) def.kaylaSelic.puAtual = Number(oldObj.kaylaSelic.puAtual);
-                if (oldObj.kaylaSelic.selicEstAA >= 0) def.kaylaSelic.selicEstAA = Number(oldObj.kaylaSelic.selicEstAA);
-              }
-            }
-            if (oldObj && Array.isArray(oldObj.investments) && oldObj.investments.length > 0) {
-              const oldById = {};
-              oldObj.investments.forEach(inv => { if (inv && inv.id) oldById[inv.id] = inv; });
-              def.investments.forEach(inv => {
-                if (oldById[inv.id] && Number(oldById[inv.id].goal) > 0) {
-                  inv.goal = Number(oldById[inv.id].goal);
-                }
-              });
-              oldObj.investments.forEach(inv => {
-                if (inv && inv.id && !['casa','emergencia','kayla'].includes(inv.id)) {
-                  if (!def.investments.some(x => x.id === inv.id)) def.investments.push(inv);
-                }
-              });
-            }
-          } catch (e) {}
+          }
+          // Garante que todos os 119 lançamentos oficiais da planilha estejam presentes sem perder lançamentos locais
+          const seedMerge = mergeRealTransactions(merged.txs, SEED_REAL.map(unpackTx));
+          merged.txs = seedMerge.txs;
+          merged.schemaVersion = SCHEMA_VERSION;
         }
-        return def;
+
+        return merged;
       } catch (err) {
         return def;
       }
@@ -1429,6 +1792,7 @@
 
     function saveState() {
       try {
+        state.schemaVersion = SCHEMA_VERSION;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {}
     }
@@ -3220,9 +3584,130 @@
     // ==================== SINCRONIZAÇÃO GOOGLE SHEETS ====================
     function openSyncModal() {
       document.getElementById('sync-url-input').value = state.scriptUrl || '';
+      const legacyEntries = findAllLegacyStates();
+      const box = document.getElementById('legacy-status-box');
+      if (box) {
+        if (legacyEntries.length > 0) {
+          const keysTxt = legacyEntries.map(x => x.key).join(', ');
+          box.innerHTML = `<span class="text-emerald-300 font-semibold">Versões anteriores encontradas neste dispositivo:</span> ${escapeHtml(keysTxt)}. Você pode reexecutar a recuperação sem apagar o que já lançou.`;
+        } else {
+          box.textContent = 'Nenhuma versão anterior antiga localizada neste navegador. Seus dados atuais estão salvos na chave permanente com proteção contínua.';
+        }
+      }
       const modal = document.getElementById('sync-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+    }
+
+    function closeSyncModal() {
+      const modal = document.getElementById('sync-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function runManualLegacyRecovery() {
+      const legacyEntries = findAllLegacyStates();
+      const fb = document.getElementById('sync-feedback');
+      if (!legacyEntries.length) {
+        fb.textContent = 'Nenhuma versão anterior encontrada no navegador atual. Se seus dados estiverem em outro aparelho, use Exportar/Importar Backup (.json).';
+        showToast('Nenhuma versão anterior localizada neste aparelho.');
+        return;
+      }
+      const res = applyLegacyRecovery(state, buildDefaultState(), legacyEntries);
+      saveState();
+      renderAll();
+      if (res.recovered) {
+        fb.textContent = `Dados recuperados com sucesso: ${res.details.join(' • ')}.`;
+        showToast('Bens, Contas Fixas e histórico recuperados!');
+      } else {
+        fb.textContent = 'Todos os dados das versões anteriores já estavam sincronizados e preservados na base atual.';
+        showToast('Tudo já estava atualizado e preservado!');
+      }
+    }
+
+    function exportBackupJson() {
+      try {
+        const payload = {
+          app: 'Gestão Financeira • Kleison',
+          exportedAt: new Date().toISOString(),
+          schemaVersion: SCHEMA_VERSION,
+          state: state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `backup-gestao-financeira-kleison-${TODAY_ISO}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        document.getElementById('sync-feedback').textContent = 'Backup completo (.json) exportado com sucesso! Guarde esse arquivo para restaurar em qualquer dispositivo.';
+        showToast('Backup completo baixado!');
+      } catch (err) {
+        showToast('Erro ao gerar arquivo de backup.');
+      }
+    }
+
+    function handleImportBackup(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const imported = parsed && parsed.state ? parsed.state : parsed;
+          if (!imported || typeof imported !== 'object' || !Array.isArray(imported.txs)) {
+            showToast('Arquivo de backup inválido.');
+            return;
+          }
+          const def = buildDefaultState();
+          state = Object.assign({}, def, imported);
+          state.incomes = Object.assign({}, def.incomes, imported.incomes || {});
+          state.fixedByCycle = Object.assign({}, def.fixedByCycle, imported.fixedByCycle || {});
+          state.familyPaid = Object.assign({}, imported.familyPaid || {});
+          state.kaylaSelic = Object.assign({}, def.kaylaSelic, imported.kaylaSelic || {});
+          state.schemaVersion = SCHEMA_VERSION;
+          saveState();
+          renderAll();
+          document.getElementById('sync-feedback').textContent = 'Backup completo restaurado com sucesso (Lançamentos, Contas Fixas, Bens, Cotas Kayla e Familiares)!';
+          showToast('Backup restaurado com sucesso!');
+        } catch (err) {
+          showToast('Não foi possível ler o arquivo JSON.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function saveSyncUrl() {
+      const url = (document.getElementById('sync-url-input').value || '').trim();
+      state.scriptUrl = url;
+      saveState();
+      renderAll();
+      document.getElementById('sync-feedback').textContent = url
+        ? 'URL salva com sucesso! Clique em "Puxar da Planilha (Sync)" para validar.'
+        : 'URL removida. Operando em modo local protegido.';
+      showToast(url ? 'URL do Apps Script salva!' : 'URL removida.');
+    }
+
+    function copyAppsScriptCode() {
+      copyTextFallback(APPS_SCRIPT_CODE);
+      document.getElementById('sync-feedback').textContent = 'Código compacto do Apps Script copiado! Cole em Extensões → Apps Script na sua planilha.';
+      showToast('Código Apps Script copiado!');
+    }
+
+    function restoreFullSeedBase() {
+      // Mescla lançamentos oficiais da planilha SEM resetar Contas Fixas pagas, Bens, Cotas Kayla, Renda ou Familiares
+      const res = mergeRealTransactions(state.txs, SEED_REAL.map(unpackTx));
+      state.txs = res.txs;
+      saveState();
+      renderAll();
+      const realC = state.txs.filter(t => !t.projetado).length;
+      const projC = state.txs.filter(t => t.projetado).length;
+      document.getElementById('sync-feedback').textContent = `Base mesclada com integridade: ${realC} lançamentos reais + ${projC} parcelas projetadas. Contas Fixas pagas, Bens e Cotas foram 100% preservados.`;
+      showToast(`Lançamentos atualizados (${realC} reais) sem perder Bens ou Fixas!`);
     }
 
     function closeSyncModal() {
@@ -3400,6 +3885,10 @@
       renderAll();
       switchTab(state.activeTab || 'resumo');
       switchBensSubtab(state.activeBensSubtab || 'investimentos');
+
+      if (window._autoRecoveryDetails && window._autoRecoveryDetails.length > 0) {
+        showToast(`Dados recuperados automaticamente: ${window._autoRecoveryDetails.join(' • ')}`);
+      }
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
