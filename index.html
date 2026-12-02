@@ -274,21 +274,24 @@
             <h2 class="text-sm sm:text-base font-bold text-white">Contas Fixas • <span class="lbl-cycle text-emerald-400">Dez/26</span></h2>
             <p class="text-xs text-slate-400">Marque como paga, edite valores ou adicione compromissos do mês</p>
           </div>
-          <button type="button" onclick="openAddFixedModal()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">+ Nova Conta Fixa</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-restore-fixed" onclick="restoreDeletedFixedInCycle()" class="hidden items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-bold px-3 py-2 rounded-xl transition">Restaurar Excluídas (0)</button>
+            <button type="button" onclick="openAddFixedModal()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">+ Nova Conta Fixa</button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
-            <span class="text-[11px] text-slate-400">Total Contas Fixas</span>
-            <div id="fixas-resumo-total" class="text-lg font-extrabold text-white mt-0.5">R$ 0,00</div>
+        <div class="grid grid-cols-3 gap-2.5 text-xs">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+            <span class="text-[11px] text-slate-400">Total Compromissos</span>
+            <div id="fixas-resumo-total" class="text-sm sm:text-base font-extrabold text-white mt-0.5">R$ 0,00</div>
           </div>
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+          <div class="bg-slate-950 border border-emerald-500/30 rounded-xl p-3">
             <span class="text-[11px] text-slate-400">Total Pago</span>
-            <div id="fixas-resumo-pago" class="text-lg font-extrabold text-emerald-400 mt-0.5">R$ 0,00</div>
+            <div id="fixas-resumo-pago" class="text-sm sm:text-base font-extrabold text-emerald-400 mt-0.5">R$ 0,00</div>
           </div>
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+          <div class="bg-slate-950 border border-amber-500/30 rounded-xl p-3">
             <span class="text-[11px] text-slate-400">Total Pendente</span>
-            <div id="fixas-resumo-pendente" class="text-lg font-extrabold text-amber-400 mt-0.5">R$ 0,00</div>
+            <div id="fixas-resumo-pendente" class="text-sm sm:text-base font-extrabold text-amber-300 mt-0.5">R$ 0,00</div>
           </div>
         </div>
 
@@ -916,11 +919,11 @@
   <!-- Toast de Feedback -->
   <div id="toast" class="fixed bottom-5 right-4 z-50 hidden max-w-sm bg-slate-900 border border-emerald-500/50 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl"></div>
 
-  <!-- ================= JAVASCRIPT COMPLETO (v7.5) ================= -->
+  <!-- ================= JAVASCRIPT COMPLETO (v7.6) ================= -->
   <script>
     // Chave permanente definitiva (não alterar em futuras atualizações para manter integridade contínua)
     const STORAGE_KEY = 'gf_kleison_v7';
-    const SCHEMA_VERSION = 5;
+    const SCHEMA_VERSION = 6;
     const LEGACY_KEYS = ['gf_kleison_v6', 'gf_kleison_v5', 'gf_kleison_v4', 'gf_kleison_v3', 'gf_kleison_v2', 'gf_kleison_v1'];
 
     const CYCLES = [
@@ -1083,7 +1086,9 @@
       [116,"2026-12-01","Débito / Pix","Conta Corrente",178.36,"Próprio","Multa Condomínio (Dez/26)","Compras & Variedades","Débito / Pix (Dez/26)","Dez/26","À vista",0],
       [117,"2026-12-01","Débito / Pix","Conta Corrente",20,"Próprio","Salão (Dez/26)","Saúde & Cuidados","Débito / Pix (Dez/26)","Dez/26","À vista",0],
       [118,"2026-12-01","Débito / Pix","Conta Corrente",42,"Próprio","Lanchonete (Dez/26)","Alimentação","Débito / Pix (Dez/26)","Dez/26","À vista",0],
-      [119,"2026-12-02","Débito / Pix","Conta Corrente",250,"Próprio","Confraternização ATR (Dez/26)","Compras & Variedades","Débito / Pix (Dez/26)","Dez/26","À vista",0]
+      [119,"2026-12-02","Débito / Pix","Conta Corrente",250,"Próprio","Confraternização ATR (Dez/26)","Compras & Variedades","Débito / Pix (Dez/26)","Dez/26","À vista",0],
+      [120,"2026-12-02","Débito / Pix","Conta Corrente",300,"Próprio","Emergência (Dez/26)","Compras & Variedades","Débito / Pix (Dez/26)","Dez/26","À vista",0],
+      [121,"2026-12-01","Débito / Pix","Conta Corrente",317.14,"Próprio","Shopee (Dez/26)","Compras & Variedades","Débito / Pix (Dez/26)","Dez/26","À vista",0]
     ];
 
     const APPS_SCRIPT_CODE = `const ABA_LANC = 'Lançamentos Diários';
@@ -1326,7 +1331,7 @@ function json_(o) {
         if (c.key === 'Nov/26') {
           inc[c.key] = { base: 8621.58, extra: 332.47, total: 8954.05 };
         } else if (c.key === 'Dez/26') {
-          inc[c.key] = { base: 10499.30, extra: 0, total: 10499.30 };
+          inc[c.key] = { base: 10499.30, extra: 137.99, total: 10637.29 };
         } else {
           inc[c.key] = { base: 8621.58, extra: 0, total: 8621.58 };
         }
@@ -1410,6 +1415,9 @@ function json_(o) {
     function buildDefaultState() {
       const realTxs = SEED_REAL.map(unpackTx);
       const projTxs = expandProjectedInstallments(realTxs);
+      const deletedFixedByCycle = {};
+      CYCLES.forEach(c => { deletedFixedByCycle[c.key] = []; });
+
       return {
         schemaVersion: SCHEMA_VERSION,
         currentCycle: 'Dez/26',
@@ -1419,7 +1427,9 @@ function json_(o) {
         scriptUrl: '',
         incomes: buildDefaultIncomes(),
         txs: [...realTxs, ...projTxs],
+        deletedTxIds: [],
         fixedByCycle: buildDefaultFixedByCycle(),
+        deletedFixedByCycle,
         familyPaid: {},
         investments: buildDefaultInvestments(),
         investmentHistory: [
@@ -1458,17 +1468,22 @@ function json_(o) {
       return 'custom_' + s;
     }
 
-    // Remove contas fixas duplicadas preservando sempre o status "Pago" e valores editados manualmente
-    function deduplicateFixedByCycle(fixedMap, defMap) {
+    // Remove contas fixas duplicadas e respeita estritamente as contas excluídas pelo usuário (deletedFixedByCycle)
+    function deduplicateFixedByCycle(fixedMap, defMap, deletedMap) {
       const out = {};
       let removedCount = 0;
 
       CYCLES.forEach(c => {
         const defList = (defMap && Array.isArray(defMap[c.key])) ? defMap[c.key] : [];
-        const rawList = (fixedMap && Array.isArray(fixedMap[c.key])) ? fixedMap[c.key] : [];
+        const hasCycleSaved = fixedMap && Object.prototype.hasOwnProperty.call(fixedMap, c.key) && Array.isArray(fixedMap[c.key]);
+        const rawList = hasCycleSaved ? fixedMap[c.key] : [];
+        const deletedSet = new Set((deletedMap && Array.isArray(deletedMap[c.key])) ? deletedMap[c.key] : []);
 
-        if (!rawList.length) {
-          out[c.key] = defList.map(x => ({ ...x }));
+        // Se a competência nunca existiu no localStorage, cria a partir do padrão filtrando excluídas
+        if (!hasCycleSaved) {
+          out[c.key] = defList
+            .filter(item => !deletedSet.has(canonicalFixedKey(item.name)))
+            .map(x => ({ ...x }));
           return;
         }
 
@@ -1483,6 +1498,10 @@ function json_(o) {
         rawList.forEach(item => {
           if (!item || !item.name) return;
           const k = canonicalFixedKey(item.name);
+          if (deletedSet.has(k)) {
+            removedCount++;
+            return;
+          }
           if (!grouped[k]) {
             const base = defByKey[k] ? { ...defByKey[k] } : { ...item };
             grouped[k] = {
@@ -1504,42 +1523,28 @@ function json_(o) {
           }
         });
 
-        const result = [];
-        defList.forEach(defItem => {
-          const k = canonicalFixedKey(defItem.name);
-          if (grouped[k]) {
-            result.push(grouped[k]);
-            delete grouped[k];
-          } else {
-            result.push({ ...defItem });
-          }
-        });
-
-        keyOrder.forEach(k => {
-          if (grouped[k]) {
-            result.push(grouped[k]);
-            delete grouped[k];
-          }
-        });
-
-        out[c.key] = result;
+        // Preserva APENAS o que está na lista atual do usuário (nunca re-insere contas padrão que foram excluídas)
+        out[c.key] = keyOrder.map(k => grouped[k]);
       });
 
       return { map: out, removedCount };
     }
 
-    function mergeFixedExpenses(targetMap, sourceMap) {
+    function mergeFixedExpenses(targetMap, sourceMap, deletedMap) {
       if (!sourceMap || typeof sourceMap !== 'object') return 0;
       let changed = 0;
       Object.keys(sourceMap).forEach(cycleKey => {
         const srcList = sourceMap[cycleKey];
         if (!Array.isArray(srcList)) return;
+        const deletedSet = new Set((deletedMap && Array.isArray(deletedMap[cycleKey])) ? deletedMap[cycleKey] : []);
         if (!Array.isArray(targetMap[cycleKey])) targetMap[cycleKey] = [];
         const tgtList = targetMap[cycleKey];
 
         srcList.forEach(srcItem => {
           if (!srcItem || !srcItem.name) return;
           const srcKey = canonicalFixedKey(srcItem.name);
+          if (deletedSet.has(srcKey)) return;
+
           const existing = tgtList.find(t => canonicalFixedKey(t.name) === srcKey);
 
           if (existing) {
@@ -1607,40 +1612,47 @@ function json_(o) {
       }
 
       if (Array.isArray(srcState.investmentHistory)) {
-        const existingSig = new Set(
-          targetState.investmentHistory.map(h => `${h.date}|${h.invName}|${h.type}|${Number(h.value).toFixed(2)}|${h.note || ''}`)
+        const histSigs = new Set(
+          targetState.investmentHistory.map(h => `${h.date}|${h.invId}|${h.type}|${Number(h.value).toFixed(2)}|${(h.note || '').trim()}`)
         );
         let maxHId = targetState.investmentHistory.reduce((m, h) => Math.max(m, Number(h.id || 0)), 0);
-        srcState.investmentHistory.forEach(h => {
-          if (!h || !h.value) return;
-          const sig = `${h.date}|${h.invName}|${h.type}|${Number(h.value).toFixed(2)}|${h.note || ''}`;
-          if (!existingSig.has(sig)) {
-            existingSig.add(sig);
+        srcState.investmentHistory.forEach(srcH => {
+          if (!srcH || !srcH.value) return;
+          const sig = `${srcH.date}|${srcH.invId}|${srcH.type}|${Number(srcH.value).toFixed(2)}|${(srcH.note || '').trim()}`;
+          if (!histSigs.has(sig)) {
+            histSigs.add(sig);
             maxHId++;
-            targetState.investmentHistory.push({ ...h, id: maxHId });
+            targetState.investmentHistory.push({ ...srcH, id: maxHId });
             changed++;
           }
         });
       }
 
-      if (srcState.kaylaSelic && typeof srcState.kaylaSelic === 'object') {
-        const ks = srcState.kaylaSelic;
-        if (ks.puAtual) targetState.kaylaSelic.puAtual = Number(ks.puAtual);
-        if (ks.selicRate !== undefined) targetState.kaylaSelic.selicRate = Number(ks.selicRate);
-        if (ks.b3Exempt !== undefined) targetState.kaylaSelic.b3Exempt = Boolean(ks.b3Exempt);
-        if (Array.isArray(ks.lots) && ks.lots.length > 0) {
-          const isOnlyDefault = ks.lots.length === 1 && Number(ks.lots[0].valorInvestido) === 680 && ks.lots[0].date === '2026-11-20';
-          if (!isOnlyDefault) {
-            targetState.kaylaSelic.lots = ks.lots.map(l => ({ ...l }));
+      if (srcState.kaylaSelic && Array.isArray(srcState.kaylaSelic.lots)) {
+        if (srcState.kaylaSelic.puAtual) targetState.kaylaSelic.puAtual = Number(srcState.kaylaSelic.puAtual);
+        if (srcState.kaylaSelic.selicRate !== undefined) targetState.kaylaSelic.selicRate = Number(srcState.kaylaSelic.selicRate);
+        const lotSigs = new Set(
+          targetState.kaylaSelic.lots.map(l => `${l.date}|${l.title}|${Number(l.cotas).toFixed(4)}|${Number(l.valorInvestido).toFixed(2)}`)
+        );
+        let maxLotId = targetState.kaylaSelic.lots.reduce((m, l) => Math.max(m, Number(l.id || 0)), 0);
+        srcState.kaylaSelic.lots.forEach(srcL => {
+          if (!srcL || !srcL.cotas) return;
+          const sig = `${srcL.date}|${srcL.title}|${Number(srcL.cotas).toFixed(4)}|${Number(srcL.valorInvestido).toFixed(2)}`;
+          if (!lotSigs.has(sig)) {
+            lotSigs.add(sig);
+            maxLotId++;
+            targetState.kaylaSelic.lots.push({ ...srcL, id: maxLotId });
             changed++;
           }
-        }
+        });
       }
+
       return changed;
     }
 
-    function mergeRealTransactions(existingTxs, incomingRealTxs) {
-      const currentReal = (existingTxs || []).filter(t => !t.projetado);
+    function mergeRealTransactions(existingTxs, incomingRealTxs, deletedIds = []) {
+      const deletedSet = new Set((deletedIds || []).map(id => Number(id)));
+      const currentReal = (existingTxs || []).filter(t => !t.projetado && !deletedSet.has(Number(t.id)));
       const sigSet = new Set(
         currentReal.map(t => `${t.data}|${t.cartao}|${Number(t.valor).toFixed(2)}|${t.responsavel}|${t.descricao.trim().toLowerCase()}`)
       );
@@ -1648,6 +1660,7 @@ function json_(o) {
       let added = 0;
 
       incomingRealTxs.forEach(tx => {
+        if (tx.id !== undefined && deletedSet.has(Number(tx.id))) return;
         const cleanTx = {
           ...tx,
           categoria: normalizeCategory(tx.categoria),
@@ -1658,7 +1671,7 @@ function json_(o) {
         if (!sigSet.has(sig)) {
           sigSet.add(sig);
           maxId++;
-          currentReal.push({ ...cleanTx, id: maxId });
+          currentReal.push({ ...cleanTx, id: tx.id && !currentReal.some(c => Number(c.id) === Number(tx.id)) ? Number(tx.id) : maxId });
           added++;
         }
       });
@@ -1697,12 +1710,12 @@ function json_(o) {
               }
             });
           }
-          totalRecovered += mergeFixedExpenses(targetState.fixedByCycle, legacy.fixedByCycle);
+          totalRecovered += mergeFixedExpenses(targetState.fixedByCycle, legacy.fixedByCycle, targetState.deletedFixedByCycle);
           totalRecovered += mergeInvestmentsData(targetState, legacy);
 
           if (Array.isArray(legacy.txs)) {
             const legacyReals = legacy.txs.filter(t => !t.projetado && t.descricao);
-            const res = mergeRealTransactions(targetState.txs, legacyReals);
+            const res = mergeRealTransactions(targetState.txs, legacyReals, targetState.deletedTxIds);
             targetState.txs = res.txs;
             totalRecovered += res.added;
           }
@@ -1719,7 +1732,7 @@ function json_(o) {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
           const rec = recoverFromLegacyStorage(def);
-          const dedupFirst = deduplicateFixedByCycle(def.fixedByCycle, def.fixedByCycle);
+          const dedupFirst = deduplicateFixedByCycle(def.fixedByCycle, def.fixedByCycle, def.deletedFixedByCycle);
           def.fixedByCycle = dedupFirst.map;
           if (rec.totalRecovered > 0) {
             window._autoRecoveryDetails.push(`${rec.totalRecovered} registro(s) recuperado(s) automaticamente`);
@@ -1731,11 +1744,39 @@ function json_(o) {
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return def;
 
+        const deletedFixedByCycle = { ...def.deletedFixedByCycle, ...(parsed.deletedFixedByCycle || {}) };
+        CYCLES.forEach(c => {
+          if (!Array.isArray(deletedFixedByCycle[c.key])) deletedFixedByCycle[c.key] = [];
+        });
+
+        const deletedTxIds = Array.isArray(parsed.deletedTxIds) ? parsed.deletedTxIds.map(Number) : [];
+
+        // Se o usuário já salvou fixedByCycle anteriormente, detecta contas padrão que já haviam sido excluídas antes do schema v6
+        const fixedByCycleRaw = (parsed.fixedByCycle && Object.keys(parsed.fixedByCycle).length)
+          ? parsed.fixedByCycle
+          : def.fixedByCycle;
+
+        if ((parsed.schemaVersion || 1) < SCHEMA_VERSION && parsed.fixedByCycle) {
+          CYCLES.forEach(c => {
+            if (Array.isArray(parsed.fixedByCycle[c.key]) && parsed.fixedByCycle[c.key].length > 0) {
+              const presentKeys = new Set(parsed.fixedByCycle[c.key].map(it => canonicalFixedKey(it.name)));
+              (def.fixedByCycle[c.key] || []).forEach(defIt => {
+                const dk = canonicalFixedKey(defIt.name);
+                if (!presentKeys.has(dk) && !deletedFixedByCycle[c.key].includes(dk)) {
+                  deletedFixedByCycle[c.key].push(dk);
+                }
+              });
+            }
+          });
+        }
+
         const merged = {
           ...def,
           ...parsed,
           incomes: { ...def.incomes, ...(parsed.incomes || {}) },
-          fixedByCycle: parsed.fixedByCycle && Object.keys(parsed.fixedByCycle).length ? parsed.fixedByCycle : def.fixedByCycle,
+          fixedByCycle: fixedByCycleRaw,
+          deletedFixedByCycle,
+          deletedTxIds,
           familyPaid: parsed.familyPaid || {},
           investments: Array.isArray(parsed.investments) && parsed.investments.length ? parsed.investments : def.investments,
           investmentHistory: Array.isArray(parsed.investmentHistory) ? parsed.investmentHistory : def.investmentHistory,
@@ -1751,16 +1792,19 @@ function json_(o) {
           if (rec.totalRecovered > 0) {
             window._autoRecoveryDetails.push(`${rec.totalRecovered} item(ns) migrado(s) sem perdas`);
           }
-          const seedMerge = mergeRealTransactions(merged.txs, SEED_REAL.map(unpackTx));
+          const seedMerge = mergeRealTransactions(merged.txs, SEED_REAL.map(unpackTx), merged.deletedTxIds);
           merged.txs = seedMerge.txs;
+          if (seedMerge.added > 0) {
+            window._autoRecoveryDetails.push(`${seedMerge.added} novo(s) lançamento(s) da base`);
+          }
           merged.schemaVersion = SCHEMA_VERSION;
         }
 
-        // Remove qualquer conta fixa duplicada já gravada no localStorage, preservando o status "Pago"
-        const dedupFix = deduplicateFixedByCycle(merged.fixedByCycle, def.fixedByCycle);
+        // Remove duplicidades preservando status Pago e respeitando estritamente deletedFixedByCycle
+        const dedupFix = deduplicateFixedByCycle(merged.fixedByCycle, def.fixedByCycle, merged.deletedFixedByCycle);
         merged.fixedByCycle = dedupFix.map;
         if (dedupFix.removedCount > 0) {
-          window._autoRecoveryDetails.push(`${dedupFix.removedCount} conta(s) fixa(s) duplicada(s) corrigida(s)`);
+          window._autoRecoveryDetails.push(`${dedupFix.removedCount} duplicidade(s) limpa(s)`);
         }
 
         try {
@@ -2444,24 +2488,42 @@ function json_(o) {
     });
 
     function deleteTx(id) {
-      state.txs = state.txs.filter(x => Number(x.id) !== Number(id));
+      const numId = Number(id);
+      if (!Array.isArray(state.deletedTxIds)) state.deletedTxIds = [];
+      if (!state.deletedTxIds.includes(numId)) state.deletedTxIds.push(numId);
+      state.txs = state.txs.filter(x => Number(x.id) !== numId);
       saveState();
       renderAll();
-      showToast('Lançamento excluído.');
+      showToast('Lançamento excluído permanentemente.');
     }
 
     // ==================== RENDER ABA 3: CONTAS FIXAS ====================
     function renderFixed() {
       const cycle = state.currentCycle;
       const list = state.fixedByCycle[cycle] || [];
+      const deletedList = (state.deletedFixedByCycle && Array.isArray(state.deletedFixedByCycle[cycle]))
+        ? state.deletedFixedByCycle[cycle]
+        : [];
       const total = list.reduce((a, f) => a + Number(f.value || 0), 0);
       const pago = list.filter(f => f.paid).reduce((a, f) => a + Number(f.value || 0), 0);
+
+      const restoreBtn = document.getElementById('btn-restore-fixed');
+      if (restoreBtn) {
+        if (deletedList.length > 0) {
+          restoreBtn.textContent = `Restaurar Excluídas (${deletedList.length})`;
+          restoreBtn.classList.remove('hidden');
+          restoreBtn.classList.add('inline-flex');
+        } else {
+          restoreBtn.classList.add('hidden');
+          restoreBtn.classList.remove('inline-flex');
+        }
+      }
 
       document.getElementById('fixas-resumo-total').textContent = fmtBRL(total);
       document.getElementById('fixas-resumo-pago').textContent = fmtBRL(pago);
       document.getElementById('fixas-resumo-pendente').textContent = fmtBRL(total - pago);
 
-      document.getElementById('fixas-list').innerHTML = list.map((f, idx) => `
+      document.getElementById('fixas-list').innerHTML = list.length ? list.map((f, idx) => `
         <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950 border ${f.paid ? 'border-emerald-500/35' : 'border-slate-800'} rounded-xl px-4 py-3">
           <div class="flex items-center gap-3 min-w-0">
             <input type="checkbox" ${f.paid ? 'checked' : ''} onchange="toggleFixedPaid(${idx})" class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-emerald-500 cursor-pointer shrink-0" />
@@ -2472,10 +2534,10 @@ function json_(o) {
           </div>
           <div class="flex items-center gap-2">
             <input type="number" step="0.01" value="${Number(f.value).toFixed(2)}" onchange="updateFixedValue(${idx}, this.value)" class="w-28 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-right text-xs font-bold text-white" />
-            <button type="button" onclick="deleteFixedItem(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 text-xs font-bold">&times;</button>
+            <button type="button" onclick="deleteFixedItem(${idx})" title="Excluir conta fixa permanentemente" class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 text-xs font-bold">&times;</button>
           </div>
         </div>
-      `).join('');
+      `).join('') : '<div class="text-xs text-slate-400 text-center py-6 bg-slate-950 border border-slate-800 rounded-xl">Nenhuma conta fixa cadastrada nesta competência.</div>';
     }
 
     function toggleFixedPaid(idx) {
@@ -2496,12 +2558,48 @@ function json_(o) {
     }
 
     function deleteFixedItem(idx) {
-      const list = state.fixedByCycle[state.currentCycle];
-      if (!list) return;
+      const cycle = state.currentCycle;
+      const list = state.fixedByCycle[cycle];
+      if (!list || !list[idx]) return;
+      const item = list[idx];
+      const key = canonicalFixedKey(item.name);
+
+      if (!state.deletedFixedByCycle) state.deletedFixedByCycle = {};
+      if (!Array.isArray(state.deletedFixedByCycle[cycle])) state.deletedFixedByCycle[cycle] = [];
+      if (!state.deletedFixedByCycle[cycle].includes(key)) {
+        state.deletedFixedByCycle[cycle].push(key);
+      }
+
       list.splice(idx, 1);
       saveState();
       renderFixed();
-      showToast('Conta fixa removida.');
+      if (state.activeTab === 'resumo') renderResumo();
+      showToast('Conta fixa removida permanentemente');
+    }
+
+    function restoreDeletedFixedInCycle() {
+      const cycle = state.currentCycle;
+      const deletedKeys = (state.deletedFixedByCycle && state.deletedFixedByCycle[cycle]) || [];
+      if (!deletedKeys.length) return;
+
+      const defMap = buildDefaultFixedByCycle();
+      const defList = defMap[cycle] || [];
+      if (!Array.isArray(state.fixedByCycle[cycle])) state.fixedByCycle[cycle] = [];
+
+      let restored = 0;
+      deletedKeys.forEach(k => {
+        const defItem = defList.find(d => canonicalFixedKey(d.name) === k);
+        if (defItem && !state.fixedByCycle[cycle].some(cur => canonicalFixedKey(cur.name) === k)) {
+          state.fixedByCycle[cycle].push({ ...defItem });
+          restored++;
+        }
+      });
+
+      state.deletedFixedByCycle[cycle] = [];
+      saveState();
+      renderFixed();
+      if (state.activeTab === 'resumo') renderResumo();
+      showToast(restored > 0 ? `${restored} conta(s) fixa(s) restaurada(s)!` : 'Lista de excluídas limpa.');
     }
 
     function openAddFixedModal() {
@@ -2521,11 +2619,18 @@ function json_(o) {
 
     document.getElementById('fixed-form').addEventListener('submit', e => {
       e.preventDefault();
+      const cycle = state.currentCycle;
       const name = document.getElementById('fx-name').value.trim();
       const value = Number(document.getElementById('fx-val').value || 0);
       const due = document.getElementById('fx-due').value.trim() || 'Dia 10';
-      if (!state.fixedByCycle[state.currentCycle]) state.fixedByCycle[state.currentCycle] = [];
-      state.fixedByCycle[state.currentCycle].push({
+      const key = canonicalFixedKey(name);
+
+      if (state.deletedFixedByCycle && Array.isArray(state.deletedFixedByCycle[cycle])) {
+        state.deletedFixedByCycle[cycle] = state.deletedFixedByCycle[cycle].filter(k => k !== key);
+      }
+
+      if (!state.fixedByCycle[cycle]) state.fixedByCycle[cycle] = [];
+      state.fixedByCycle[cycle].push({
         id: 'f_custom_' + Date.now(),
         name,
         due,
@@ -3623,7 +3728,7 @@ function json_(o) {
 
     function runManualLegacyRecovery() {
       const res = recoverFromLegacyStorage(state);
-      const dedup = deduplicateFixedByCycle(state.fixedByCycle, buildDefaultFixedByCycle());
+      const dedup = deduplicateFixedByCycle(state.fixedByCycle, buildDefaultFixedByCycle(), state.deletedFixedByCycle);
       state.fixedByCycle = dedup.map;
       saveState();
       renderAll();
@@ -3635,7 +3740,7 @@ function json_(o) {
     }
 
     function restoreFullSeedBase() {
-      const merged = mergeRealTransactions(state.txs, SEED_REAL.map(unpackTx));
+      const merged = mergeRealTransactions(state.txs, SEED_REAL.map(unpackTx), state.deletedTxIds);
       state.txs = merged.txs;
       saveState();
       renderAll();
@@ -3663,11 +3768,13 @@ function json_(o) {
           const imported = JSON.parse(ev.target.result);
           if (!imported || typeof imported !== 'object') throw new Error('Arquivo inválido');
           const def = buildDefaultState();
-          const dedup = deduplicateFixedByCycle(imported.fixedByCycle || def.fixedByCycle, def.fixedByCycle);
+          const importedDeleted = { ...def.deletedFixedByCycle, ...(imported.deletedFixedByCycle || {}) };
+          const dedup = deduplicateFixedByCycle(imported.fixedByCycle || def.fixedByCycle, def.fixedByCycle, importedDeleted);
           state = {
             ...def,
             ...imported,
             fixedByCycle: dedup.map,
+            deletedFixedByCycle: importedDeleted,
             schemaVersion: SCHEMA_VERSION
           };
           saveState();
