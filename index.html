@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gestão Financeira • Kleison (v9.8 • Dashboard Executivo + Firebase)</title>
+  <title>Gestão Financeira • Kleison (v9.9 • Produção + Firebase)</title>
   <style>
     :root {
       --bg: #020617;
@@ -843,7 +843,7 @@
         <div style="min-width:0;">
           <h1 class="auth-title">Gestão Financeira • Kleison</h1>
           <div class="auth-badges">
-            <span class="badge badge-emerald">v9.8 • Produção + Firebase</span>
+            <span class="badge badge-emerald">v9.9 • Produção + Firebase</span>
             <span id="auth-mode-badge" class="badge badge-amber">Modo Local (SHA-256)</span>
           </div>
         </div>
@@ -906,7 +906,7 @@
             <div class="brand-logo brand-logo-sm">KF</div>
             <div class="sidebar-label" style="min-width:0;">
               <div class="truncate" style="font-size:12px;font-weight:800;color:#fff;">Kleison • Finanças</div>
-              <div class="truncate" style="font-size:10px;font-weight:700;color:#34d399;">v9.8 Executivo</div>
+              <div class="truncate" style="font-size:10px;font-weight:700;color:#34d399;">v9.9 Executivo</div>
             </div>
           </div>
           <button type="button" onclick="toggleSidebar()" title="Recolher / Expandir menu" aria-label="Recolher ou expandir menu lateral" class="btn-icon">
@@ -974,7 +974,7 @@
 
       <div class="sidebar-footer">
         <div class="sidebar-footer-box">
-          <div style="font-weight:700;color:#e2e8f0;">v9.8 • Dashboard Executivo</div>
+          <div style="font-weight:700;color:#e2e8f0;">v9.9 • Dashboard Executivo</div>
           <div style="margin-top:2px;">Backup 03/12/2026 • Sync pronto</div>
         </div>
       </div>
@@ -996,9 +996,9 @@
             <div style="min-width:0;flex:1;">
               <div class="flex-row" style="gap:6px;">
                 <h1 class="header-title truncate">Gestão Financeira • Kleison</h1>
-                <span class="badge badge-emerald desktop-only">v9.8 • Executivo</span>
+                <span class="badge badge-emerald desktop-only">v9.9 • Executivo</span>
               </div>
-              <p id="cloud-status-subtitle" class="header-sub truncate">Modo Local (gf_kleison_v9_8) • Backup 03/12/2026</p>
+              <p id="cloud-status-subtitle" class="header-sub truncate">Modo Local (gf_kleison_v9_9) • Backup 03/12/2026</p>
             </div>
           </div>
 
@@ -1271,7 +1271,7 @@
             <div class="flex-between">
               <div>
                 <h2 style="margin:0;font-size:16px;font-weight:800;">Lançamentos Diários &amp; Faturas</h2>
-                <p id="tx-counter-label" class="kpi-sub" style="margin:2px 0 0;">Ordenados do mais recente para o mais antigo</p>
+                <p id="tx-counter-label" class="kpi-sub" style="margin:2px 0 0;">Último lançamento registrado no topo</p>
               </div>
               <div class="flex-row">
                 <select id="tx-scope-select" onchange="changeTxScope(this.value)" style="width:auto;min-height:36px;font-size:12px;font-weight:700;">
@@ -1302,6 +1302,13 @@
               <select id="filter-cat" onchange="renderTransactions()">
                 <option value="ALL">Todas as Categorias</option>
               </select>
+            </div>
+
+            <div class="flex-between" style="padding-top:2px;">
+              <label class="flex-row" style="font-size:12px;color:var(--text-soft);cursor:pointer;user-select:none;">
+                <input type="checkbox" id="filter-show-future" onchange="renderTransactions()" />
+                <span>Mostrar parcelas futuras</span>
+              </label>
             </div>
           </div>
 
@@ -1508,7 +1515,7 @@
       <div class="modal-header">
         <div>
           <div class="flex-row">
-            <h3 class="modal-title">Firebase / Sync &amp; Backup (v9.8)</h3>
+            <h3 class="modal-title">Firebase / Sync &amp; Backup (v9.9)</h3>
             <span id="fb-modal-badge" class="badge badge-amber">Local / Offline</span>
           </div>
           <p id="fb-modal-session-info" class="kpi-sub" style="margin:4px 0 0;">
@@ -1778,14 +1785,14 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'gf_kleison_v9_8';
+      const STORAGE_KEY = 'gf_kleison_v9_9';
       const FB_CONFIG_KEY = 'gf_firebase_cfg_v9';
       const LOCAL_AUTH_KEY = 'gf_local_auth_v9';
-      const SCHEMA_VERSION = 9.8;
+      const SCHEMA_VERSION = 9.9;
       const LEGACY_KEYS = [
-        'gf_kleison_v9_7', 'gf_kleison_v9_6', 'gf_kleison_v9_5', 'gf_kleison_v9_4',
-        'gf_kleison_v9_3', 'gf_kleison_v9_2', 'gf_kleison_v9', 'gf_kleison_v8',
-        'gf_kleison_v7', 'gf_kleison_v6'
+        'gf_kleison_v9_8', 'gf_kleison_v9_7', 'gf_kleison_v9_6', 'gf_kleison_v9_5',
+        'gf_kleison_v9_4', 'gf_kleison_v9_3', 'gf_kleison_v9_2', 'gf_kleison_v9',
+        'gf_kleison_v8', 'gf_kleison_v7', 'gf_kleison_v6'
       ];
       const CYCLES = [
         'Nov/26', 'Dez/26', 'Jan/27', 'Fev/27', 'Mar/27', 'Abr/27',
@@ -2166,7 +2173,8 @@
 
       // ==================== FIREBASE SOB DEMANDA ====================
       let fbMods = null, fbApp = null, fbAuth = null, fbDb = null, fbUser = null, fbUnsubscribe = null;
-      let isApplyingRemote = false, syncDebounceTimer = null, localSessionEmail = null;
+      let isApplyingRemote = false, isSyncingOut = false, lastLocalMutationAt = 0;
+      let syncDebounceTimer = null, localSessionEmail = null;
 
       async function loadFirebaseModules() {
         if (fbMods) return fbMods;
@@ -2353,7 +2361,8 @@
           bensSubtab: st.bensSubtab, txScope: st.txScope, categoryGoals: st.categoryGoals,
           incomes: st.incomes, fixedByCycle: st.fixedByCycle, deletedFixedByCycle: st.deletedFixedByCycle,
           familyPaid: st.familyPaid, investments: st.investments, investmentHistory: st.investmentHistory,
-          kaylaSelic: st.kaylaSelic, txs: st.txs, deletedTxIds: st.deletedTxIds, updatedAt: new Date().toISOString()
+          kaylaSelic: st.kaylaSelic, txs: st.txs, deletedTxIds: st.deletedTxIds,
+          updatedAt: lastLocalMutationAt || Date.now()
         };
       }
 
@@ -2380,8 +2389,13 @@
               if (fbUnsubscribe) fbUnsubscribe();
               fbUnsubscribe = fsMod.onSnapshot(ref, (docSnap) => {
                 if (!docSnap.exists()) return;
+                if (isSyncingOut || (docSnap.metadata && docSnap.metadata.hasPendingWrites)) return;
                 const remote = docSnap.data();
                 if (!remote) return;
+                const remoteTs = typeof remote.updatedAt === 'number'
+                  ? remote.updatedAt
+                  : (remote.updatedAt ? Date.parse(remote.updatedAt) || 0 : 0);
+                if (lastLocalMutationAt > 0 && remoteTs > 0 && remoteTs < lastLocalMutationAt) return;
                 isApplyingRemote = true;
                 state = normalizeState({ ...state, ...remote });
                 try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -2398,6 +2412,30 @@
         } catch (err) {
           updateCloudUI('offline');
           window.showToast('Firebase indisponível nesta rede/prévia. Operando em Modo Local.', 'amber');
+        }
+      }
+
+      function persistState(pushCloud) {
+        if (pushCloud) {
+          lastLocalMutationAt = Date.now();
+          state.updatedAt = lastLocalMutationAt;
+        }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (pushCloud && !isApplyingRemote && fbDb && fbUser && fbMods) {
+          isSyncingOut = true;
+          updateCloudUI('syncing');
+          if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
+          syncDebounceTimer = setTimeout(async () => {
+            try {
+              const ref = fbMods.fsMod.doc(fbDb, 'users', fbUser.uid, 'finance', 'state_v9');
+              await fbMods.fsMod.setDoc(ref, buildFirestorePayload(state), { merge: true });
+              updateCloudUI('connected', fbUser.email || fbUser.uid);
+            } catch (e) {
+              updateCloudUI('connected', fbUser.email || fbUser.uid);
+            } finally {
+              isSyncingOut = false;
+            }
+          }, 500);
         }
       }
 
@@ -2972,6 +3010,7 @@
         const cardF = $('filter-card')?.value || 'ALL';
         const respF = $('filter-resp')?.value || 'ALL';
         const catF = $('filter-cat')?.value || 'ALL';
+        const showFuture = Boolean($('filter-show-future')?.checked);
 
         let list = [...state.txs];
         if (state.txScope === 'cycle') list = list.filter(t => t.competencia === state.currentCycle);
@@ -2981,9 +3020,26 @@
         if (catF !== 'ALL') list = list.filter(t => t.categoria === catF);
         if (q) list = list.filter(t => (t.descricao || '').toLowerCase().includes(q) || (t.responsavel || '').toLowerCase().includes(q));
 
-        list.sort((a, b) => (b.data !== a.data ? (b.data || '').localeCompare(a.data || '') : Number(b.id || 0) - Number(a.id || 0)));
+        let hiddenFutureCount = 0;
+        if (!showFuture) {
+          hiddenFutureCount = list.filter(t => Boolean(t.projetado)).length;
+          list = list.filter(t => !t.projetado);
+        }
+
+        // Último lançamento registrado sempre no topo (createdAt desc -> id desc -> data desc)
+        list.sort((a, b) => {
+          const ca = Number(a.createdAt || 0);
+          const cb = Number(b.createdAt || 0);
+          if (cb !== ca) return cb - ca;
+          const ia = Number(a.id || 0);
+          const ib = Number(b.id || 0);
+          if (ib !== ia) return ib - ia;
+          return (b.data || '').localeCompare(a.data || '');
+        });
+
         const tot = list.reduce((a, b) => a + Number(b.valor || 0), 0);
-        setText('tx-counter-label', `${list.length} lançamento(s) • Total filtrado: ${fmtBRL(tot)} (Base: ${state.txs.length})`);
+        const futureNote = hiddenFutureCount > 0 ? ` • ${hiddenFutureCount} parcela(s) futura(s) oculta(s)` : '';
+        setText('tx-counter-label', `${list.length} lançamento(s) • Total filtrado: ${fmtBRL(tot)}${futureNote}`);
 
         setHTML('tx-cards-list', list.length ? list.map(t => {
           const isFam = t.responsavel && t.responsavel.startsWith('Familiar:');
@@ -3065,10 +3121,11 @@
       };
 
       window.saveTxForm = function (e) {
-        e.preventDefault();
-        const editId = $('tx-edit-id')?.value || '';
-        const data = $('tx-date')?.value || '';
-        const totalVal = parseFloat($('tx-value')?.value || '0');
+        if (e && e.preventDefault) e.preventDefault();
+        const editId = ($('tx-edit-id')?.value || '').trim();
+        const data = $('tx-date')?.value || new Date().toISOString().slice(0, 10);
+        const rawVal = String($('tx-value')?.value || '').trim().replace(',', '.');
+        const totalVal = parseFloat(rawVal);
         const desc = ($('tx-desc')?.value || '').trim();
         const cartao = $('tx-card')?.value || 'Inter';
         const startComp = $('tx-comp')?.value || state.currentCycle;
@@ -3076,35 +3133,71 @@
         const resp = $('tx-resp')?.value || 'Próprio';
         const tipo = cartao === 'Conta Corrente' ? 'Débito / Pix' : 'Cartão de Crédito';
 
+        if (!Number.isFinite(totalVal) || totalVal <= 0) {
+          window.showToast('Informe um valor válido maior que zero.', 'amber');
+          return;
+        }
+        if (!desc) {
+          window.showToast('Informe a descrição do lançamento.', 'amber');
+          return;
+        }
+
         if (editId) {
           const tx = state.txs.find(t => Number(t.id) === Number(editId));
           if (tx) {
-            tx.data = data; tx.valor = Number(totalVal.toFixed(2)); tx.descricao = desc;
-            tx.cartao = cartao; tx.tipo = tipo; tx.competencia = startComp;
+            tx.data = data;
+            tx.valor = Number(totalVal.toFixed(2));
+            tx.descricao = desc;
+            tx.cartao = cartao;
+            tx.tipo = tipo;
+            tx.competencia = startComp;
             tx.ciclo = tipo === 'Débito / Pix' ? `Débito / Pix (${startComp})` : `Fatura ${startComp} (${cartao})`;
-            tx.categoria = categoria; tx.responsavel = resp;
+            tx.categoria = categoria;
+            tx.responsavel = resp;
+            if (!tx.createdAt) tx.createdAt = Date.now();
           }
         } else {
           const parcels = parseInt($('tx-installments')?.value || '1', 10) || 1;
-          let maxId = state.txs.reduce((m, t) => Math.max(m, Number(t.id || 0)), 0);
+          const maxExistingId = state.txs.reduce((m, t) => Math.max(m, Number(t.id || 0)), 0);
+          const maxDeletedId = (state.deletedTxIds || []).reduce((m, d) => Math.max(m, Number(d || 0)), 0);
+          const nowTs = Date.now();
+          const baseId = Math.max(nowTs, maxExistingId + 1, maxDeletedId + 1);
           const startIdx = CYCLES.indexOf(startComp);
           const valPerParcel = Number((totalVal / parcels).toFixed(2));
+
           for (let i = 0; i < parcels; i++) {
             const cyc = CYCLES[startIdx + i] || startComp;
-            maxId += 1;
+            const newId = baseId + i;
+            if (Array.isArray(state.deletedTxIds) && state.deletedTxIds.length) {
+              state.deletedTxIds = state.deletedTxIds.filter(d => Number(d) !== newId);
+            }
             const parcTag = parcels > 1 ? `${i + 1}/${parcels}` : 'À vista';
             state.txs.push({
-              id: maxId, data, tipo, cartao, valor: valPerParcel, responsavel: resp,
+              id: newId,
+              createdAt: nowTs + i,
+              data,
+              tipo,
+              cartao,
+              valor: valPerParcel,
+              responsavel: resp,
               descricao: parcels > 1 ? `${desc} - Parc ${parcTag} (${cyc})` : `${desc} (${cyc})`,
-              categoria, ciclo: tipo === 'Débito / Pix' ? `Débito / Pix (${cyc})` : `Fatura ${cyc} (${cartao})`,
-              competencia: cyc, parcela: parcTag, projetado: i > 0
+              categoria,
+              ciclo: tipo === 'Débito / Pix' ? `Débito / Pix (${cyc})` : `Fatura ${cyc} (${cartao})`,
+              competencia: cyc,
+              parcela: parcTag,
+              projetado: i > 0
             });
           }
         }
+
         window.closeModal('txModal');
         persistState(true);
         renderAll();
-        window.showToast(editId ? 'Lançamento atualizado!' : 'Lançamento salvo!', 'emerald');
+        const cycleDiffNote = startComp !== state.currentCycle ? ` em ${startComp}` : '';
+        window.showToast(
+          editId ? `Lançamento atualizado${cycleDiffNote}!` : `Lançamento salvo${cycleDiffNote}!`,
+          'emerald'
+        );
       };
 
       window.deleteTx = function (id) {
@@ -3369,9 +3462,17 @@
         const today = new Date().toISOString().slice(0, 10);
         state.investmentHistory.push({ id: nextId, date: today, invId: inv.id, invName: inv.name, type, value: val, note: note || type, affectBalance, cycle: state.currentCycle });
         if (affectBalance && type === 'aporte') {
-          const maxTxId = state.txs.reduce((m, t) => Math.max(m, Number(t.id || 0)), 0) + 1;
+          const maxExistingId = state.txs.reduce((m, t) => Math.max(m, Number(t.id || 0)), 0);
+          const maxDeletedId = (state.deletedTxIds || []).reduce((m, d) => Math.max(m, Number(d || 0)), 0);
+          const nowTs = Date.now();
+          const newTxId = Math.max(nowTs, maxExistingId + 1, maxDeletedId + 1);
+          if (Array.isArray(state.deletedTxIds) && state.deletedTxIds.length) {
+            state.deletedTxIds = state.deletedTxIds.filter(d => Number(d) !== newTxId);
+          }
           state.txs.push({
-            id: maxTxId, data: today, tipo: 'Débito / Pix', cartao: 'Conta Corrente', valor: val, responsavel: 'Próprio',
+            id: newTxId,
+            createdAt: nowTs,
+            data: today, tipo: 'Débito / Pix', cartao: 'Conta Corrente', valor: val, responsavel: 'Próprio',
             descricao: `Aporte ${inv.name} (${state.currentCycle})`, categoria: 'Compras & Variedades',
             ciclo: `Débito / Pix (${state.currentCycle})`, competencia: state.currentCycle, parcela: 'À vista', projetado: false
           });
@@ -3423,7 +3524,7 @@
         const blob = new Blob([JSON.stringify({ ...state, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url; a.download = `backup-gestao-kleison-v9.8-${new Date().toISOString().slice(0, 10)}.json`;
+        a.href = url; a.download = `backup-gestao-kleison-v9.9-${new Date().toISOString().slice(0, 10)}.json`;
         a.click(); URL.revokeObjectURL(url);
         window.showToast('Backup JSON exportado!', 'emerald');
       };
