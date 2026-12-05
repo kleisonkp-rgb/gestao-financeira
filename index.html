@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -1979,4 +1980,1497 @@
             { id: "f_nov_4", name: "TIM Fibra", due: "Dia 10", value: 130, paid: true },
             { id: "f_nov_5", name: "Financiamento de Apartamento", due: "Dia 15", value: 814.19, paid: true },
             { id: "f_nov_6", name: "Financiamento do Carro (Parc 50/60)", due: "Dia 20", value: 1022, paid: true },
-  
+            { id: "f_nov_7", name: "Antecipação Parcela 60/60 Carro", due: "Dia 17", value: 926.43, paid: true },
+            { id: "f_nov_8", name: "Água", due: "Dia 25", value: 70, paid: true },
+            { id: "f_nov_9", name: "Energia", due: "Dia 25", value: 70, paid: true },
+            { id: "f_nov_10", name: "Aporte Investimentos (Nov/26)", due: "Dia 20", value: 300, paid: true }
+          ],
+          "Dez/26": [
+            { id: "f_Dez/26_1", name: "Taxa de Condomínio", due: "Dia 05", value: 266, paid: true },
+            { id: "f_Dez/26_2", name: "Despesas Pessoais", due: "Dia 05", value: 500, paid: true },
+            { id: "f_Dez/26_3", name: "Tim Móvel", due: "Dia 07", value: 320, paid: true },
+            { id: "f_Dez/26_4", name: "TIM Fibra", due: "Dia 10", value: 130, paid: true },
+            { id: "f_Dez/26_5", name: "Mensalidade Pós-Graduação", due: "Dia 11", value: 214.65, paid: true },
+            { id: "f_Dez/26_6", name: "Financiamento de Apartamento", due: "Dia 15", value: 815.52, paid: true },
+            { id: "f_Dez/26_7", name: "Financiamento do Carro (Parc 51/60)", due: "Dia 20", value: 1022, paid: false },
+            { id: "f_Dez/26_8", name: "Financiamento de Terreno (Parc 1/180)", due: "Dia 20", value: 400.1, paid: false },
+            { id: "f_Dez/26_9", name: "Água", due: "Dia 25", value: 70, paid: false },
+            { id: "f_Dez/26_10", name: "Energia", due: "Dia 25", value: 70, paid: false }
+          ]
+        };
+        CYCLES.slice(2).forEach((cyc, idx) => {
+          const list = [
+            { id: `f_${cyc}_1`, name: "Taxa de Condomínio", due: "Dia 05", value: 266, paid: false },
+            { id: `f_${cyc}_2`, name: "Despesas Pessoais", due: "Dia 05", value: 500, paid: false }
+          ];
+          if (idx >= 2) list.push({ id: `f_${cyc}_3`, name: "Tim Móvel", due: "Dia 07", value: 320, paid: false });
+          list.push(
+            { id: `f_${cyc}_4`, name: "TIM Fibra", due: "Dia 10", value: 130, paid: false },
+            { id: `f_${cyc}_5`, name: "Mensalidade Pós-Graduação", due: "Dia 11", value: 214.65, paid: false },
+            { id: `f_${cyc}_6`, name: "Financiamento de Apartamento", due: "Dia 15", value: 815.52, paid: false }
+          );
+          if (idx <= 7) list.push({ id: `f_${cyc}_7`, name: `Financiamento do Carro (Parc ${52 + idx}/60)`, due: "Dia 20", value: 1022, paid: false });
+          list.push(
+            { id: `f_${cyc}_8`, name: `Financiamento de Terreno (Parc ${2 + idx}/180)`, due: "Dia 20", value: 400.1, paid: false },
+            { id: `f_${cyc}_9`, name: "Água", due: "Dia 25", value: 70, paid: false },
+            { id: `f_${cyc}_10`, name: "Energia", due: "Dia 25", value: 70, paid: false }
+          );
+          base[cyc] = list;
+        });
+        return base;
+      }
+
+      function buildDefaultState() {
+        const incomes = {
+          "Nov/26": { base: 8621.58, extra: 332.47, total: 8954.05 },
+          "Dez/26": { base: 10499.3, extra: 137.99, total: 10637.29 }
+        };
+        CYCLES.slice(2).forEach(c => { incomes[c] = { base: 8621.58, extra: 0, total: 8621.58 }; });
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          currentCycle: "Dez/26",
+          activeTab: "dashboard",
+          bensSubtab: "investimentos",
+          txScope: "cycle",
+          categoryGoals: { ...DEFAULT_CATEGORY_GOALS },
+          incomes,
+          txs: buildSeedTxs(),
+          deletedTxIds: [],
+          fixedByCycle: buildSeedFixedByCycle(),
+          deletedFixedByCycle: {
+            "Nov/26": [], "Dez/26": [],
+            "Jan/27": ["std_tim_movel"], "Fev/27": ["std_tim_movel"],
+            "Mar/27": [], "Abr/27": [], "Mai/27": [], "Jun/27": [],
+            "Jul/27": [], "Ago/27": [], "Set/27": [], "Out/27": [], "Nov/27": [], "Dez/27": []
+          },
+          familyPaid: { "Dez/26|Felipe": true, "Dez/26|France": true, "Dez/26|Yasmin": true },
+          investments: [
+            { id: "casa", name: "Casa", balance: 763.85, goal: 25000, subtitle: "Projeto em 1 a 2 anos", color: "sky", isKaylaSelic: false },
+            { id: "emergencia", name: "Emergências", balance: 1035.0, goal: 8744.31, subtitle: "Reserva de 3 meses de essenciais", color: "emerald", isKaylaSelic: false },
+            { id: "kayla", name: "Aniversário da Kayla 15 anos", balance: 609.27, goal: 45000, subtitle: "3,0000 cotas • Tesouro Selic (Nubank)", color: "purple", isKaylaSelic: true }
+          ],
+          investmentHistory: [
+            { id: 1, date: "2026-11-20", invId: "casa", invName: "Casa", type: "aporte", value: 135, note: "Aporte Nov/26", affectBalance: false, cycle: "Nov/26" },
+            { id: 2, date: "2026-11-20", invId: "emergencia", invName: "Emergências", type: "aporte", value: 135, note: "Aporte Nov/26", affectBalance: false, cycle: "Nov/26" },
+            { id: 3, date: "2026-11-20", invId: "kayla", invName: "Aniversário da Kayla 15 anos", type: "aporte", value: 30, note: "Aporte Nov/26", affectBalance: false, cycle: "Nov/26" },
+            { id: 4, date: "2026-12-02", invId: "emergencia", invName: "Emergências", type: "aporte", value: 300, note: "Depósito", affectBalance: false, cycle: "Dez/26" }
+          ],
+          kaylaSelic: {
+            puAtual: 203.09, selicRate: 11, b3Exempt: true, horizon: "maturity",
+            lots: [{
+              id: 1, date: "2026-11-30", title: "Tesouro Selic 2031", institution: "Nubank",
+              cotas: 3, puCompra: 203.09, valorInvestido: 609.28, rate: "Selic + 0,11%", note: "Posição inicial Nubank"
+            }]
+          }
+        };
+      }
+
+      function canonicalFixedKey(name) {
+        const n = String(name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+        if (n.includes('condominio')) return 'std_condominio';
+        if (n.includes('despesas pessoais')) return 'std_despesas_pessoais';
+        if (n.includes('tim movel')) return 'std_tim_movel';
+        if (n.includes('tim fibra')) return 'std_tim_fibra';
+        if (n.includes('pos-graduacao') || n.includes('pos graduacao')) return 'std_pos';
+        if (n.includes('apartamento')) return 'std_fin_apto';
+        if (n.includes('antecipacao') && n.includes('carro')) return 'std_antecipacao_carro';
+        if (n.includes('carro')) return 'std_fin_carro';
+        if (n.includes('terreno')) return 'std_fin_terreno';
+        if (n === 'agua') return 'std_agua';
+        if (n === 'energia') return 'std_energia';
+        return 'custom_' + n.replace(/[^a-z0-9]+/g, '_');
+      }
+
+      function normalizeState(raw) {
+        const def = buildDefaultState();
+        if (!raw || typeof raw !== 'object') return def;
+        let normTab = raw.activeTab || 'dashboard';
+        if (normTab === 'resumo') normTab = 'dashboard';
+        if (!['dashboard', 'lancamentos', 'fixas', 'familiares', 'bens'].includes(normTab)) normTab = 'dashboard';
+
+        let normSub = raw.bensSubtab || raw.activeBensSubtab || 'investimentos';
+        if (normSub === 'financiamentos' || (normSub !== 'investimentos' && normSub !== 'kayla')) {
+          normSub = 'investimentos';
+        }
+
+        const merged = {
+          ...def, ...raw,
+          schemaVersion: SCHEMA_VERSION,
+          currentCycle: CYCLES.includes(raw.currentCycle) ? raw.currentCycle : 'Dez/26',
+          activeTab: normTab,
+          bensSubtab: normSub,
+          txScope: raw.txScope || 'cycle',
+          categoryGoals: { ...DEFAULT_CATEGORY_GOALS, ...(raw.categoryGoals || {}) },
+          incomes: { ...def.incomes, ...(raw.incomes || {}) },
+          deletedTxIds: Array.isArray(raw.deletedTxIds) ? raw.deletedTxIds : [],
+          familyPaid: { ...def.familyPaid, ...(raw.familyPaid || {}) },
+          investments: Array.isArray(raw.investments) && raw.investments.length ? raw.investments : def.investments,
+          investmentHistory: Array.isArray(raw.investmentHistory) ? raw.investmentHistory : def.investmentHistory,
+          kaylaSelic: {
+            ...def.kaylaSelic, ...(raw.kaylaSelic || {}),
+            selicRate: Number(raw.kaylaSelic?.selicRate ?? 11),
+            lots: Array.isArray(raw.kaylaSelic?.lots) && raw.kaylaSelic.lots.length ? raw.kaylaSelic.lots : def.kaylaSelic.lots
+          }
+        };
+
+        const deletedMap = { ...def.deletedFixedByCycle, ...(raw.deletedFixedByCycle || {}) };
+        const fixedMap = {};
+        CYCLES.forEach(cyc => {
+          const src = Array.isArray(raw.fixedByCycle?.[cyc]) ? raw.fixedByCycle[cyc] : (def.fixedByCycle[cyc] || []);
+          const delSet = new Set(deletedMap[cyc] || []);
+          const seen = new Map();
+          src.forEach(item => {
+            const key = canonicalFixedKey(item.name);
+            if (delSet.has(key)) return;
+            if (!seen.has(key)) seen.set(key, { ...item });
+            else {
+              const prev = seen.get(key);
+              seen.set(key, { ...prev, paid: Boolean(prev.paid || item.paid) });
+            }
+          });
+          fixedMap[cyc] = Array.from(seen.values());
+          deletedMap[cyc] = Array.from(delSet);
+        });
+        merged.fixedByCycle = fixedMap;
+        merged.deletedFixedByCycle = deletedMap;
+
+        const delTxSet = new Set(merged.deletedTxIds);
+        const rawTxs = Array.isArray(raw.txs) && raw.txs.length ? raw.txs : def.txs;
+        merged.txs = rawTxs.filter(t => !delTxSet.has(t.id));
+        return merged;
+      }
+
+      function loadInitialState() {
+        try {
+          const cur = localStorage.getItem(STORAGE_KEY);
+          if (cur) return normalizeState(JSON.parse(cur));
+          for (const k of LEGACY_KEYS) {
+            const leg = localStorage.getItem(k);
+            if (leg) {
+              const migrated = normalizeState(JSON.parse(leg));
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+              return migrated;
+            }
+          }
+        } catch (e) {}
+        const def = buildDefaultState();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(def)); } catch (e) {}
+        return def;
+      }
+
+      let state = loadInitialState();
+
+      // ==================== HELPERS DOM SEGUROS ====================
+      const $ = id => document.getElementById(id);
+      const setText = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+      const setHTML = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+
+      // ==================== FIREBASE SOB DEMANDA ====================
+      let fbMods = null, fbApp = null, fbAuth = null, fbDb = null, fbUser = null, fbUnsubscribe = null;
+      let isApplyingRemote = false, syncDebounceTimer = null, localSessionEmail = null;
+
+      async function loadFirebaseModules() {
+        if (fbMods) return fbMods;
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+        ]);
+        fbMods = { appMod, authMod, fsMod };
+        return fbMods;
+      }
+
+      async function sha256Hex(text) {
+        if (window.crypto && window.crypto.subtle) {
+          const enc = new TextEncoder().encode(text);
+          const buf = await crypto.subtle.digest('SHA-256', enc);
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        let h = 0;
+        for (let i = 0; i < text.length; i++) h = ((h << 5) - h + text.charCodeAt(i)) | 0;
+        return 'fallback_' + Math.abs(h).toString(16);
+      }
+
+      function showGateFeedback(msg, tone) {
+        const box = $('auth-gate-feedback');
+        if (!box) return;
+        const map = {
+          emerald: 'background:var(--emerald-soft);border-color:var(--emerald-border);color:#a7f3d0;',
+          sky: 'background:var(--sky-soft);border-color:var(--sky-border);color:#bae6fd;',
+          amber: 'background:var(--amber-soft);border-color:var(--amber-border);color:#fde68a;',
+          rose: 'background:var(--rose-soft);border-color:var(--rose-border);color:#fecdd3;'
+        };
+        box.setAttribute('style', map[tone] || map.amber);
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+
+      function unlockAppShell(userLabel) {
+        const gate = $('authGate'), shell = $('appShell');
+        if (gate) gate.classList.add('hidden');
+        if (shell) shell.classList.remove('hidden');
+        window.switchTab(state.activeTab || 'dashboard');
+        window.switchBensSubtab(state.bensSubtab || 'investimentos');
+        renderAll();
+        if (userLabel) window.showToast(`Sessão ativa: ${userLabel}`, 'emerald');
+      }
+
+      function lockAppShell() {
+        const gate = $('authGate'), shell = $('appShell'), pw = $('gate-password');
+        if (shell) shell.classList.add('hidden');
+        if (gate) gate.classList.remove('hidden');
+        if (pw) pw.value = '';
+      }
+
+      function updateGateModeUI() {
+        const badge = $('auth-mode-badge'), sub = $('auth-gate-subtitle');
+        if (!badge || !sub) return;
+        if (fbAuth) {
+          badge.className = 'badge badge-sky';
+          badge.textContent = 'Firebase Auth Ativo';
+          sub.textContent = 'Entre com seu e-mail e senha do Firebase para sincronizar celular e PC.';
+        } else {
+          badge.className = 'badge badge-amber';
+          badge.textContent = 'Modo Local (SHA-256)';
+          const hasLocal = Boolean(localStorage.getItem(LOCAL_AUTH_KEY));
+          sub.textContent = hasLocal
+            ? 'Digite seu e-mail e senha cadastrados localmente (SHA-256) ou configure o Firebase abaixo.'
+            : 'Primeiro acesso: clique em "Criar Conta" ou "Entrar" para definir seu e-mail e senha locais (SHA-256).';
+        }
+      }
+
+      window.handleGateLogin = async function (e) {
+        e.preventDefault();
+        const email = ($('gate-email')?.value || '').trim().toLowerCase();
+        const pass = $('gate-password')?.value || '';
+        if (!email || !pass) { showGateFeedback('Informe e-mail e senha.', 'amber'); return; }
+        if (fbAuth && fbMods) {
+          try { await fbMods.authMod.signInWithEmailAndPassword(fbAuth, email, pass); }
+          catch (err) { showGateFeedback('Erro Firebase Auth: ' + (err.message || err.code), 'rose'); }
+          return;
+        }
+        const hash = await sha256Hex(`${email}::${pass}`);
+        const savedRaw = localStorage.getItem(LOCAL_AUTH_KEY);
+        if (!savedRaw) {
+          localStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify({ email, hash, createdAt: new Date().toISOString() }));
+          localSessionEmail = email;
+          unlockAppShell(`${email} (Local)`);
+          return;
+        }
+        try {
+          const saved = JSON.parse(savedRaw);
+          if (saved.email === email && saved.hash === hash) {
+            localSessionEmail = email;
+            unlockAppShell(`${email} (Local)`);
+          } else {
+            showGateFeedback('E-mail ou senha incorretos no Modo Local.', 'rose');
+          }
+        } catch (err) {
+          showGateFeedback('Erro ao validar credencial local.', 'rose');
+        }
+      };
+
+      window.handleGateSignUp = async function () {
+        const email = ($('gate-email')?.value || '').trim().toLowerCase();
+        const pass = $('gate-password')?.value || '';
+        if (!email || pass.length < 6) {
+          showGateFeedback('Informe e-mail válido e senha com 6+ caracteres.', 'amber'); return;
+        }
+        if (fbAuth && fbMods) {
+          try { await fbMods.authMod.createUserWithEmailAndPassword(fbAuth, email, pass); }
+          catch (err) { showGateFeedback('Erro Firebase: ' + (err.message || err.code), 'rose'); }
+          return;
+        }
+        const hash = await sha256Hex(`${email}::${pass}`);
+        localStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify({ email, hash, createdAt: new Date().toISOString() }));
+        localSessionEmail = email;
+        unlockAppShell(`${email} (Local)`);
+      };
+
+      window.lockAndSignOut = async function () {
+        localSessionEmail = null;
+        if (fbAuth && fbUser && fbMods) { try { await fbMods.authMod.signOut(fbAuth); } catch (e) {} }
+        lockAppShell();
+        showGateFeedback('Sessão bloqueada com segurança.', 'sky');
+      };
+
+      function parseFirebaseConfigInput(raw) {
+        if (!raw || typeof raw !== 'string') return null;
+        let s = raw.trim().replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+        s = s.replace(/^[\s\S]*?(?:const|let|var)\s+\w+\s*=\s*/i, '').replace(/;\s*$/, '').trim();
+        const a = s.indexOf('{'), b = s.lastIndexOf('}');
+        if (a >= 0 && b > a) s = s.slice(a, b + 1);
+        try {
+          const obj = JSON.parse(s);
+          if (obj && obj.apiKey && obj.authDomain && obj.projectId && obj.appId) return obj;
+        } catch (e) {
+          try {
+            const j = s.replace(/([{,]\s*)([a-zA-Z0-9_$]+)\s*:/g, '$1"$2":').replace(/'/g, '"').replace(/,\s*}/g, '}');
+            const obj = JSON.parse(j);
+            if (obj && obj.apiKey && obj.authDomain && obj.projectId && obj.appId) return obj;
+          } catch (err) { return null; }
+        }
+        return null;
+      }
+
+      function updateCloudUI(mode, detail) {
+        const dot = $('cloud-dot'), btnLabel = $('cloud-btn-label'), sub = $('cloud-status-subtitle');
+        const badge = $('fb-modal-badge'), info = $('fb-modal-session-info');
+        const authEmail = $('fb-auth-email-label'), lastSync = $('fb-last-sync-label');
+        if (dot) dot.className = 'cloud-dot';
+
+        if (mode === 'syncing') {
+          if (dot) dot.classList.add('syncing');
+          if (btnLabel) btnLabel.textContent = 'Sincronizando...';
+          if (badge) { badge.className = 'badge badge-sky'; badge.textContent = 'Sincronizando...'; }
+        } else if (mode === 'connected') {
+          if (dot) dot.classList.add('connected');
+          if (btnLabel) btnLabel.textContent = 'Online / Nuvem';
+          if (sub) sub.textContent = `Nuvem ativa • ${detail}`;
+          if (badge) { badge.className = 'badge badge-emerald'; badge.textContent = 'Online / Conectado'; }
+          if (info) info.textContent = `Autenticado como ${detail}. Sincronização automática ativa.`;
+          if (authEmail) authEmail.textContent = `Logado: ${detail}`;
+          if (lastSync) lastSync.textContent = `users/${fbUser?.uid || '...'}/finance/state_v9 • ${new Date().toLocaleTimeString('pt-BR')}`;
+        } else if (mode === 'ready') {
+          if (dot) dot.classList.add('ready');
+          if (btnLabel) btnLabel.textContent = 'Firebase / Entrar';
+          if (sub) sub.textContent = `Projeto ${detail} pronto • Faça login`;
+          if (badge) { badge.className = 'badge badge-sky'; badge.textContent = 'Projeto Pronto'; }
+          if (info) info.textContent = `Projeto "${detail}" configurado. Entre no Passo 2.`;
+          if (authEmail) authEmail.textContent = 'Não autenticado';
+        } else {
+          if (btnLabel) btnLabel.textContent = 'Firebase / Sync';
+          if (sub) sub.textContent = `Modo Local (${STORAGE_KEY}) • Backup 03/12/2026`;
+          if (badge) { badge.className = 'badge badge-amber'; badge.textContent = 'Local / Offline'; }
+          if (info) info.textContent = 'Configure seu projeto Firebase para sincronizar celular e PC.';
+          if (authEmail) authEmail.textContent = 'Não autenticado';
+        }
+        updateGateModeUI();
+      }
+
+      function buildFirestorePayload(st) {
+        return {
+          schemaVersion: SCHEMA_VERSION, currentCycle: st.currentCycle, activeTab: st.activeTab,
+          bensSubtab: st.bensSubtab, txScope: st.txScope, categoryGoals: st.categoryGoals,
+          incomes: st.incomes, fixedByCycle: st.fixedByCycle, deletedFixedByCycle: st.deletedFixedByCycle,
+          familyPaid: st.familyPaid, investments: st.investments, investmentHistory: st.investmentHistory,
+          kaylaSelic: st.kaylaSelic, txs: st.txs, deletedTxIds: st.deletedTxIds, updatedAt: new Date().toISOString()
+        };
+      }
+
+      async function initFirebaseFromConfig(cfg) {
+        try {
+          const { appMod, authMod, fsMod } = await loadFirebaseModules();
+          if (fbUnsubscribe) { fbUnsubscribe(); fbUnsubscribe = null; }
+          for (const appInst of appMod.getApps()) await appMod.deleteApp(appInst);
+          fbApp = appMod.initializeApp(cfg);
+          fbAuth = authMod.getAuth(fbApp);
+          fbDb = fsMod.getFirestore(fbApp);
+          updateCloudUI('ready', cfg.projectId);
+
+          authMod.onAuthStateChanged(fbAuth, async (user) => {
+            fbUser = user;
+            if (user) {
+              updateCloudUI('connected', user.email || user.uid);
+              unlockAppShell(user.email || user.uid);
+              const ref = fsMod.doc(fbDb, 'users', user.uid, 'finance', 'state_v9');
+              try {
+                const snap = await fsMod.getDoc(ref);
+                if (!snap.exists()) await fsMod.setDoc(ref, buildFirestorePayload(state));
+              } catch (e) {}
+              if (fbUnsubscribe) fbUnsubscribe();
+              fbUnsubscribe = fsMod.onSnapshot(ref, (docSnap) => {
+                if (!docSnap.exists()) return;
+                const remote = docSnap.data();
+                if (!remote) return;
+                isApplyingRemote = true;
+                state = normalizeState({ ...state, ...remote });
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+                renderAll();
+                updateCloudUI('connected', user.email || user.uid);
+                isApplyingRemote = false;
+              });
+            } else {
+              if (fbUnsubscribe) { fbUnsubscribe(); fbUnsubscribe = null; }
+              updateCloudUI('ready', cfg.projectId);
+              if (!localSessionEmail) lockAppShell();
+            }
+          });
+        } catch (err) {
+          updateCloudUI('offline');
+          window.showToast('Firebase indisponível nesta rede/prévia. Operando em Modo Local.', 'amber');
+        }
+      }
+
+      function persistState(pushCloud) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (pushCloud && !isApplyingRemote && fbDb && fbUser && fbMods) {
+          updateCloudUI('syncing');
+          if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
+          syncDebounceTimer = setTimeout(async () => {
+            try {
+              const ref = fbMods.fsMod.doc(fbDb, 'users', fbUser.uid, 'finance', 'state_v9');
+              await fbMods.fsMod.setDoc(ref, buildFirestorePayload(state), { merge: true });
+              updateCloudUI('connected', fbUser.email || fbUser.uid);
+            } catch (e) {
+              updateCloudUI('connected', fbUser.email || fbUser.uid);
+            }
+          }, 700);
+        }
+      }
+
+      window.saveFirebaseConfigFromGate = async function () {
+        const parsed = parseFirebaseConfigInput($('gate-fb-config')?.value || '');
+        if (!parsed) { showGateFeedback('Configuração inválida.', 'rose'); return; }
+        localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(parsed));
+        await initFirebaseFromConfig(parsed);
+        showGateFeedback(`Projeto "${parsed.projectId}" salvo!`, 'emerald');
+      };
+
+      window.saveFirebaseConfigFromUI = async function () {
+        const parsed = parseFirebaseConfigInput($('fbConfigInput')?.value || '');
+        if (!parsed) { window.showToast('Configuração inválida.', 'rose'); return; }
+        localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(parsed));
+        await initFirebaseFromConfig(parsed);
+        window.showToast(`Projeto "${parsed.projectId}" conectado!`, 'emerald');
+      };
+
+      window.clearFirebaseConfig = function () {
+        localStorage.removeItem(FB_CONFIG_KEY);
+        if ($('fbConfigInput')) $('fbConfigInput').value = '';
+        if ($('gate-fb-config')) $('gate-fb-config').value = '';
+        if (fbUnsubscribe) { fbUnsubscribe(); fbUnsubscribe = null; }
+        fbUser = null; fbAuth = null; fbDb = null;
+        updateCloudUI('offline');
+        window.showToast('Configuração Firebase removida.', 'amber');
+      };
+
+      window.fbSignIn = async function () {
+        if (!fbAuth || !fbMods) { window.showToast('Salve primeiro o firebaseConfig no Passo 1.', 'amber'); return; }
+        const email = ($('fbEmailInput')?.value || '').trim();
+        const pass = $('fbPasswordInput')?.value || '';
+        try { await fbMods.authMod.signInWithEmailAndPassword(fbAuth, email, pass); window.showToast('Login Firebase realizado!', 'emerald'); }
+        catch (err) { window.showToast('Erro ao entrar: ' + (err.message || err.code), 'rose'); }
+      };
+
+      window.fbSignUp = async function () {
+        if (!fbAuth || !fbMods) { window.showToast('Salve primeiro o firebaseConfig no Passo 1.', 'amber'); return; }
+        const email = ($('fbEmailInput')?.value || '').trim();
+        const pass = $('fbPasswordInput')?.value || '';
+        try { await fbMods.authMod.createUserWithEmailAndPassword(fbAuth, email, pass); window.showToast('Conta criada!', 'emerald'); }
+        catch (err) { window.showToast('Erro ao criar conta: ' + (err.message || err.code), 'rose'); }
+      };
+
+      window.fbSignOut = async function () {
+        if (fbAuth && fbMods) { try { await fbMods.authMod.signOut(fbAuth); window.showToast('Sessão encerrada.', 'sky'); } catch (e) {} }
+      };
+
+      window.fbPushNow = async function () {
+        if (!fbDb || !fbUser || !fbMods) { window.showToast('Faça login no Passo 2 antes.', 'amber'); return; }
+        try {
+          updateCloudUI('syncing');
+          const ref = fbMods.fsMod.doc(fbDb, 'users', fbUser.uid, 'finance', 'state_v9');
+          await fbMods.fsMod.setDoc(ref, buildFirestorePayload(state));
+          updateCloudUI('connected', fbUser.email || fbUser.uid);
+          window.showToast('Dados enviados para a nuvem!', 'emerald');
+        } catch (err) { window.showToast('Erro ao enviar: ' + err.message, 'rose'); }
+      };
+
+      window.fbPullNow = async function () {
+        if (!fbDb || !fbUser || !fbMods) { window.showToast('Faça login no Passo 2 antes.', 'amber'); return; }
+        try {
+          updateCloudUI('syncing');
+          const ref = fbMods.fsMod.doc(fbDb, 'users', fbUser.uid, 'finance', 'state_v9');
+          const snap = await fbMods.fsMod.getDoc(ref);
+          if (!snap.exists()) { window.showToast('Nenhum estado salvo na nuvem ainda.', 'amber'); return; }
+          isApplyingRemote = true;
+          state = normalizeState({ ...state, ...snap.data() });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+          isApplyingRemote = false;
+          updateCloudUI('connected', fbUser.email || fbUser.uid);
+          window.showToast('Dados puxados da nuvem!', 'emerald');
+        } catch (err) { isApplyingRemote = false; window.showToast('Erro ao puxar: ' + err.message, 'rose'); }
+      };
+
+      // ==================== UTILITÁRIOS ====================
+      function fmtBRL(v) {
+        return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+      function fmtDateBR(iso) {
+        if (!iso || !iso.includes('-')) return iso || '';
+        const [y, m, d] = iso.split('-');
+        return `${d}/${m}/${y}`;
+      }
+
+      window.showToast = function (msg, tone) {
+        const banner = $('toast-banner'), inner = $('toast-inner');
+        if (!banner || !inner) return;
+        const map = {
+          emerald: 'background:var(--emerald-soft);border-color:var(--emerald-border);color:#a7f3d0;',
+          sky: 'background:var(--sky-soft);border-color:var(--sky-border);color:#bae6fd;',
+          amber: 'background:var(--amber-soft);border-color:var(--amber-border);color:#fde68a;',
+          rose: 'background:var(--rose-soft);border-color:var(--rose-border);color:#fecdd3;'
+        };
+        inner.setAttribute('style', map[tone] || map.emerald);
+        setText('toast-text', msg);
+        banner.classList.remove('hidden');
+      };
+      window.hideToast = function () { if ($('toast-banner')) $('toast-banner').classList.add('hidden'); };
+      window.openFirebaseModal = function () {
+        const saved = localStorage.getItem(FB_CONFIG_KEY);
+        if (saved && $('fbConfigInput')) {
+          try { $('fbConfigInput').value = 'const firebaseConfig = ' + JSON.stringify(JSON.parse(saved), null, 2) + ';'; } catch (e) {}
+        }
+        if ($('firebaseModal')) $('firebaseModal').classList.remove('hidden');
+      };
+      window.closeModal = function (id) { const el = $(id); if (el) el.classList.add('hidden'); };
+
+      // ==================== SIDEBAR & NAVEGAÇÃO ====================
+      let sidebarCollapsed = false;
+      let mobileSidebarOpen = false;
+      const evoVisible = { income: true, expense: true, balance: true };
+
+      function applySidebarState() {
+        const sb = $('sidebar'), ov = $('sidebarBackdrop');
+        if (sb) {
+          sb.classList.toggle('collapsed', sidebarCollapsed);
+          sb.classList.toggle('mobile-open', mobileSidebarOpen);
+        }
+        if (ov) ov.classList.toggle('hidden', !mobileSidebarOpen);
+      }
+
+      window.toggleSidebar = function () {
+        if (window.innerWidth < 768) mobileSidebarOpen = !mobileSidebarOpen;
+        else sidebarCollapsed = !sidebarCollapsed;
+        applySidebarState();
+      };
+
+      window.closeMobileSidebar = function () {
+        mobileSidebarOpen = false;
+        applySidebarState();
+      };
+
+      window.switchTab = function (tab) {
+        const safeTab = tab === 'resumo' ? 'dashboard' : tab;
+        state.activeTab = safeTab;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        const panel = $(`tab-${safeTab}`);
+        if (panel) panel.classList.remove('hidden');
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === safeTab);
+        });
+        if (window.innerWidth < 768 && mobileSidebarOpen) mobileSidebarOpen = false;
+        applySidebarState();
+        persistState(false);
+        if (safeTab === 'dashboard') renderEvolutionSVG();
+        if (safeTab === 'bens' && state.bensSubtab === 'kayla') renderKaylaSVG();
+      };
+
+      window.switchBensSubtab = function (sub) {
+        const safeSub = sub === 'kayla' ? 'kayla' : 'investimentos';
+        state.bensSubtab = safeSub;
+        document.querySelectorAll('.bens-panel').forEach(p => p.classList.add('hidden'));
+        const panel = $(`bens-panel-${safeSub}`);
+        if (panel) panel.classList.remove('hidden');
+        document.querySelectorAll('.bens-subtab-btn').forEach(btn => {
+          const act = btn.dataset.subtab === safeSub;
+          btn.className = act ? 'bens-subtab-btn btn btn-emerald btn-sm' : 'bens-subtab-btn btn btn-slate btn-sm';
+        });
+        persistState(false);
+        if (safeSub === 'kayla') renderKaylaSVG();
+      };
+
+      window.changeCycle = function (cyc) { state.currentCycle = cyc; persistState(false); renderAll(); };
+      window.changeTxScope = function (scope) { state.txScope = scope; persistState(false); window.renderTransactions(); };
+
+      window.toggleEvoSeries = function (key) {
+        evoVisible[key] = !evoVisible[key];
+        const map = { income: 'leg-btn-inc', expense: 'leg-btn-exp', balance: 'leg-btn-bal' };
+        const btn = $(map[key]);
+        if (btn) btn.classList.toggle('off', !evoVisible[key]);
+        renderEvolutionSVG();
+      };
+
+      // ==================== CÁLCULOS CONSOLIDADOS ====================
+      function getCycleSummary(cyc) {
+        const inc = state.incomes[cyc] || { base: 8621.58, extra: 0, total: 8621.58 };
+        const incomeTotal = Number(inc.base || 0) + Number(inc.extra || 0);
+        const fixedList = state.fixedByCycle[cyc] || [];
+        const fixedTotal = fixedList.reduce((a, f) => a + Number(f.value || 0), 0);
+        const fixedPaid = fixedList.filter(f => f.paid).reduce((a, f) => a + Number(f.value || 0), 0);
+        const fixedPendingCount = fixedList.filter(f => !f.paid).length;
+        const fixedPendingVal = Math.max(0, fixedTotal - fixedPaid);
+
+        const cycleTxs = state.txs.filter(t => t.competencia === cyc);
+        const ownTxs = cycleTxs.filter(t => t.responsavel === 'Próprio');
+        const familyTxs = cycleTxs.filter(t => t.responsavel && t.responsavel.startsWith('Familiar:'));
+
+        const ownCardsTxs = ownTxs.filter(t => t.cartao !== 'Conta Corrente');
+        const ownDebitTxs = ownTxs.filter(t => t.cartao === 'Conta Corrente');
+        const allCardsTxs = cycleTxs.filter(t => t.cartao !== 'Conta Corrente');
+
+        const ownCardsTotal = ownCardsTxs.reduce((a, t) => a + Number(t.valor || 0), 0);
+        const ownDebitTotal = ownDebitTxs.reduce((a, t) => a + Number(t.valor || 0), 0);
+        const allCardsTotal = allCardsTxs.reduce((a, t) => a + Number(t.valor || 0), 0);
+        const ownVarTotal = ownCardsTotal + ownDebitTotal;
+        const ownTotalExpenses = fixedTotal + ownVarTotal;
+        const freeBalance = incomeTotal - ownTotalExpenses;
+
+        const famByPerson = {};
+        familyTxs.forEach(t => {
+          const p = t.responsavel.replace('Familiar:', '').trim();
+          famByPerson[p] = (famByPerson[p] || 0) + Number(t.valor || 0);
+        });
+        const familyTotal = familyTxs.reduce((a, t) => a + Number(t.valor || 0), 0);
+        let familyPaidSum = 0, familyPendingPeople = 0;
+        Object.entries(famByPerson).forEach(([p, v]) => {
+          if (state.familyPaid[`${cyc}|${p}`]) familyPaidSum += v;
+          else if (v > 0) familyPendingPeople++;
+        });
+        const familyPending = Math.max(0, familyTotal - familyPaidSum);
+
+        return {
+          inc, incomeTotal, fixedTotal, fixedPaid, fixedPendingCount, fixedPendingVal,
+          cycleTxs, ownTxs, familyTxs,
+          ownCardsTotal, ownDebitTotal, ownDebitCount: ownDebitTxs.length, allCardsTotal, ownVarTotal,
+          ownTotalExpenses, freeBalance, familyTotal, familyPaidSum, familyPending, familyPendingPeople
+        };
+      }
+
+      function renderTrendBadge(elId, curVal, prevVal, prevCyc, higherIsBetter) {
+        const el = $(elId);
+        if (!el) return;
+        if (!prevCyc) { el.className = 'badge badge-slate'; el.textContent = 'Base inicial'; return; }
+        if (Math.abs(prevVal) < 0.01) { el.className = 'badge badge-slate'; el.textContent = 'vs ant.'; return; }
+        const diffPct = ((curVal - prevVal) / Math.abs(prevVal)) * 100;
+        const arrow = diffPct > 0.05 ? '▲' : diffPct < -0.05 ? '▼' : '•';
+        const sign = diffPct > 0.05 ? '+' : '';
+        const good = higherIsBetter ? diffPct >= 0 : diffPct <= 0;
+        el.className = good ? 'badge badge-emerald' : 'badge badge-rose';
+        el.textContent = `${arrow} ${sign}${diffPct.toFixed(1).replace('.', ',')}% vs ant.`;
+      }
+
+      // ==================== GRÁFICO SVG NATIVO DE LINHAS ====================
+      function buildLineSVG(labels, datasets) {
+        const W = 720, H = 260, padL = 56, padR = 16, padT = 18, padB = 34;
+        const activeSets = datasets.filter(d => d.visible !== false);
+        const allVals = activeSets.length ? activeSets.flatMap(d => d.data) : [0, 1000];
+        const minV = Math.min(0, ...allVals);
+        const maxV = Math.max(100, ...allVals) * 1.08;
+        const range = Math.max(1, maxV - minV);
+        const xAt = i => padL + (i / Math.max(1, labels.length - 1)) * (W - padL - padR);
+        const yAt = v => padT + (1 - (v - minV) / range) * (H - padT - padB);
+
+        let grid = '';
+        for (let g = 0; g <= 4; g++) {
+          const val = minV + (range * g) / 4;
+          const y = yAt(val);
+          const lbl = Math.abs(val) >= 1000 ? `${(val / 1000).toFixed(1).replace('.', ',')}k` : Math.round(val);
+          grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#1e293b" stroke-width="1"/>`;
+          grid += `<text x="${padL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="10">${lbl}</text>`;
+        }
+
+        const step = labels.length > 8 ? 2 : 1;
+        const xLabels = labels.map((lb, i) => (i % step === 0 || i === labels.length - 1)
+          ? `<text x="${xAt(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-size="10">${lb}</text>` : '').join('');
+
+        const paths = activeSets.map(ds => {
+          const pts = ds.data.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
+          const dots = ds.data.map((v, i) =>
+            `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(v).toFixed(1)}" r="3.2" fill="${ds.color}"><title>${ds.label} (${labels[i]}): ${fmtBRL(v)}</title></circle>`
+          ).join('');
+          const dash = ds.dashed ? 'stroke-dasharray="6 4"' : '';
+          return `<polyline fill="none" stroke="${ds.color}" stroke-width="2.5" ${dash} points="${pts}"/>${dots}`;
+        }).join('');
+
+        return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${grid}${xLabels}${paths}</svg>`;
+      }
+
+      function renderEvolutionSVG() {
+        const incSeries = CYCLES.map(c => Number(getCycleSummary(c).incomeTotal.toFixed(2)));
+        const expSeries = CYCLES.map(c => Number(getCycleSummary(c).ownTotalExpenses.toFixed(2)));
+        const balSeries = CYCLES.map((c, i) => Number((incSeries[i] - expSeries[i]).toFixed(2)));
+        const avg = arr => arr.reduce((a, b) => a + b, 0) / Math.max(1, arr.length);
+
+        setText('evo-avg-income', fmtBRL(avg(incSeries)));
+        setText('evo-avg-expense', fmtBRL(avg(expSeries)));
+        setText('evo-avg-balance', fmtBRL(avg(balSeries)));
+
+        setHTML('chart-evolution-wrap', buildLineSVG(CYCLES, [
+          { label: 'Renda Líquida', data: incSeries, color: '#10b981', visible: evoVisible.income },
+          { label: 'Despesas Próprias', data: expSeries, color: '#f43f5e', visible: evoVisible.expense },
+          { label: 'Saldo Livre', data: balSeries, color: '#38bdf8', dashed: true, visible: evoVisible.balance }
+        ]));
+      }
+
+      function renderKaylaSVG() {
+        const ks = state.kaylaSelic;
+        const totalCotas = (ks.lots || []).reduce((a, l) => a + Number(l.cotas || 0), 0);
+        const bruto = totalCotas * Number(ks.puAtual || 203.09);
+        const rateAA = (Number(ks.selicRate || 11) + 0.11) / 100;
+        const labels = ['2026', '2027', '2028', '2029', '2030', '2031'];
+        const brutoSeries = labels.map((_, idx) => Number((bruto * Math.pow(1 + rateAA, idx)).toFixed(2)));
+        const liqSeries = brutoSeries.map(v => Number((bruto + (v - bruto) * 0.85).toFixed(2)));
+
+        setHTML('chart-kayla-wrap', buildLineSVG(labels, [
+          { label: 'Bruto Estimado', data: brutoSeries, color: '#a855f7', visible: true },
+          { label: 'Líquido Estimado (IR 15%)', data: liqSeries, color: '#10b981', dashed: true, visible: true }
+        ]));
+      }
+
+      // ==================== RENDER: DASHBOARD ====================
+      function renderSummary() {
+        const cyc = state.currentCycle;
+        document.querySelectorAll('.cycle-label').forEach(el => { el.textContent = cyc; });
+        const s = getCycleSummary(cyc);
+        const curIdx = CYCLES.indexOf(cyc);
+        const prevCyc = curIdx > 0 ? CYCLES[curIdx - 1] : null;
+        const prevS = prevCyc ? getCycleSummary(prevCyc) : null;
+
+        // Bloco 1: Saldo Livre + Barra 100%
+        const balCard = $('kpi-balance-card'), balTitle = $('kpi-balance-title'), balEl = $('kpi-balance');
+        if (balEl) {
+          balEl.textContent = fmtBRL(s.freeBalance);
+          balEl.className = s.freeBalance >= 0 ? 'hero-value text-emerald' : 'hero-value text-rose';
+        }
+        if (balCard) balCard.classList.toggle('negative', s.freeBalance < 0);
+        if (balTitle) balTitle.style.color = s.freeBalance >= 0 ? '#6ee7b7' : '#fda4af';
+
+        const freePctInc = s.incomeTotal > 0 ? (s.freeBalance / s.incomeTotal) * 100 : 0;
+        setText('kpi-balance-sub', `Despesas Próprias Totais: ${fmtBRL(s.ownTotalExpenses)} • ${Math.max(0, freePctInc).toFixed(1).replace('.', ',')}% livre da renda`);
+        renderTrendBadge('kpi-balance-trend', s.freeBalance, prevS ? prevS.freeBalance : 0, prevCyc, true);
+
+        const incBase = Math.max(0.01, s.incomeTotal);
+        const pFixed = (s.fixedTotal / incBase) * 100;
+        const pCards = (s.ownCardsTotal / incBase) * 100;
+        const pDebit = (s.ownDebitTotal / incBase) * 100;
+        const pComm = pFixed + pCards + pDebit;
+        const pFree = Math.max(0, 100 - pComm);
+        const norm = pComm > 100 ? pComm : 100;
+
+        if ($('bar-seg-fixed')) $('bar-seg-fixed').style.width = `${(pFixed / norm) * 100}%`;
+        if ($('bar-seg-cards')) $('bar-seg-cards').style.width = `${(pCards / norm) * 100}%`;
+        if ($('bar-seg-debit')) $('bar-seg-debit').style.width = `${(pDebit / norm) * 100}%`;
+        if ($('bar-seg-free')) $('bar-seg-free').style.width = `${pComm > 100 ? 0 : pFree}%`;
+        setText('income-commit-total-pct', `${pComm.toFixed(0)}% comprometido`);
+
+        const defBadge = $('income-deficit-badge');
+        if (defBadge) {
+          if (pComm > 100) {
+            defBadge.textContent = `Déficit (+${(pComm - 100).toFixed(1).replace('.', ',')}% da renda)`;
+            defBadge.classList.remove('hidden');
+          } else {
+            defBadge.classList.add('hidden');
+          }
+        }
+        setHTML('income-commit-legend', `
+          <span class="legend-item"><span class="legend-dot" style="background:var(--amber);"></span>Fixas <strong>${pFixed.toFixed(0)}%</strong></span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--purple);"></span>Cartões <strong>${pCards.toFixed(0)}%</strong></span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--sky);"></span>Débito <strong>${pDebit.toFixed(0)}%</strong></span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--emerald);"></span>Livre <strong>${pFree.toFixed(0)}%</strong></span>
+        `);
+
+        // Bloco 2: 4 Cartões Principais
+        setText('kpi-income', fmtBRL(s.incomeTotal));
+        setText('kpi-income-sub', `Base ${fmtBRL(s.inc.base)} + Extra ${fmtBRL(s.inc.extra)}`);
+
+        const fixedPct = s.fixedTotal > 0 ? Math.round((s.fixedPaid / s.fixedTotal) * 100) : 0;
+        setText('kpi-fixed-total', fmtBRL(s.fixedTotal));
+        setText('kpi-fixed-pct', `${fixedPct}% pago`);
+        if ($('kpi-fixed-bar')) $('kpi-fixed-bar').style.width = `${fixedPct}%`;
+        setText('kpi-fixed-sub', `Pago: ${fmtBRL(s.fixedPaid)} • Pend.: ${fmtBRL(s.fixedPendingVal)}`);
+
+        setText('kpi-debit-total', fmtBRL(s.ownDebitTotal));
+        setText('kpi-debit-sub', `${s.ownDebitCount} lançamento(s) no ciclo`);
+        renderTrendBadge('kpi-debit-trend', s.ownDebitTotal, prevS ? prevS.ownDebitTotal : 0, prevCyc, false);
+
+        setText('kpi-credit-total', fmtBRL(s.ownCardsTotal));
+        setText('kpi-credit-sub', `Total Faturas (c/ Fam.): ${fmtBRL(s.allCardsTotal)}`);
+        renderTrendBadge('kpi-credit-trend', s.ownCardsTotal, prevS ? prevS.ownCardsTotal : 0, prevCyc, false);
+
+        // Bloco 3: Radar de Pendências
+        const famEl = $('radar-family-pending');
+        if (famEl) {
+          famEl.textContent = fmtBRL(s.familyPending);
+          famEl.className = s.familyPending > 0 ? 'kpi-val text-amber' : 'kpi-val text-emerald';
+        }
+        setText('radar-family-sub', s.familyPendingPeople > 0
+          ? `${s.familyPendingPeople} pessoa(s) pendente(s)` : 'Tudo recebido');
+
+        const fixEl = $('radar-fixed-pending');
+        if (fixEl) {
+          fixEl.textContent = fmtBRL(s.fixedPendingVal);
+          fixEl.className = s.fixedPendingVal > 0 ? 'kpi-val text-amber' : 'kpi-val text-emerald';
+        }
+        setText('radar-fixed-sub', s.fixedPendingCount > 0
+          ? `${s.fixedPendingCount} conta(s) pendente(s)` : 'Todas pagas');
+
+        // Bloco 4: Faturas 3 colunas fixas
+        const cards = [
+          { key: 'Mercado Pago', label: 'M. Pago', cls: 'cc-sky', color: 'text-sky' },
+          { key: 'Inter', label: 'Inter', cls: 'cc-amber', color: 'text-amber' },
+          { key: 'Nubank', label: 'Nubank', cls: 'cc-purple', color: 'text-purple' }
+        ];
+        let grandCards = 0;
+        setHTML('payment-methods-grid', cards.map(m => {
+          const items = s.cycleTxs.filter(t => t.cartao === m.key);
+          const tot = items.reduce((a, b) => a + Number(b.valor || 0), 0);
+          const own = items.filter(t => t.responsavel === 'Próprio').reduce((a, b) => a + Number(b.valor || 0), 0);
+          const fam = tot - own;
+          grandCards += tot;
+          return `
+            <div class="cc-card ${m.cls}">
+              <div class="flex-between" style="gap:4px;">
+                <span class="${m.color} truncate" style="font-size:11px;font-weight:800;">${m.label}</span>
+                <span style="font-size:10px;color:var(--text-muted);">${items.length}x</span>
+              </div>
+              <div class="cc-val truncate">${fmtBRL(tot)}</div>
+              <div class="cc-meta">
+                <div>Próp: <strong style="color:#e2e8f0;">${fmtBRL(own)}</strong></div>
+                <div>Fam: <strong class="text-amber">${fmtBRL(fam)}</strong></div>
+              </div>
+            </div>
+          `;
+        }).join(''));
+        setText('cards-total-badge', `Total Faturas: ${fmtBRL(grandCards)}`);
+
+        // Bloco 5: Evolução Mensal
+        renderEvolutionSVG();
+
+        // Bloco 6: Meta vs Realizado (SEM gráfico de barras)
+        const goals = state.categoryGoals || { ...DEFAULT_CATEGORY_GOALS };
+        const realizedByCat = {};
+        s.ownTxs.forEach(t => {
+          const c = t.categoria || 'Compras & Variedades';
+          realizedByCat[c] = (realizedByCat[c] || 0) + Number(t.valor || 0);
+        });
+        const allCats = Array.from(new Set([...Object.keys(DEFAULT_CATEGORY_GOALS), ...Object.keys(goals), ...Object.keys(realizedByCat)]));
+        const metaVals = allCats.map(c => Number(goals[c] || 0));
+        const realVals = allCats.map(c => Number((realizedByCat[c] || 0).toFixed(2)));
+        let overCount = 0, warnCount = 0;
+        allCats.forEach((c, i) => {
+          const m = metaVals[i], r = realVals[i];
+          if (m <= 0) { if (r > 0) overCount++; return; }
+          const pct = (r / m) * 100;
+          if (pct > 100) overCount++;
+          else if (pct >= 80) warnCount++;
+        });
+        const totalMeta = metaVals.reduce((a, b) => a + b, 0);
+        const totalReal = realVals.reduce((a, b) => a + b, 0);
+        const totalPct = totalMeta > 0 ? ((totalReal / totalMeta) * 100).toFixed(1) : '0.0';
+        setText('cat-goals-summary-line', `Realizado: ${fmtBRL(totalReal)} / Meta: ${fmtBRL(totalMeta)} (${totalPct}%)`);
+
+        const badges = [];
+        if (overCount > 0) badges.push(`<span class="badge badge-rose">⚠ ${overCount} estourada(s)</span>`);
+        if (warnCount > 0) badges.push(`<span class="badge badge-amber">• ${warnCount} atenção (80%+)</span>`);
+        if (overCount === 0 && warnCount === 0) badges.push(`<span class="badge badge-emerald">✓ Dentro da meta</span>`);
+        setHTML('cat-goals-alerts', badges.join(''));
+
+        setHTML('cat-goals-list', allCats.map((cat, idx) => {
+          const meta = metaVals[idx], real = realVals[idx];
+          const pct = meta > 0 ? (real / meta) * 100 : (real > 0 ? 100 : 0);
+          const barW = Math.min(100, Math.round(pct));
+          const diff = meta - real;
+          const barBg = pct > 100 ? 'var(--rose)' : pct >= 80 ? 'var(--amber)' : 'var(--emerald)';
+          const pctCls = pct > 100 ? 'text-rose' : pct >= 80 ? 'text-amber' : 'text-emerald';
+          const statusHtml = diff >= 0
+            ? `<span class="text-emerald" style="font-weight:700;">Restam ${fmtBRL(diff)}</span>`
+            : `<span class="text-rose" style="font-weight:700;">Excedeu ${fmtBRL(Math.abs(diff))}</span>`;
+          return `
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <div class="flex-between" style="font-size:12px;">
+                <span class="truncate" style="font-weight:600;color:#e2e8f0;">${cat}</span>
+                <span style="font-size:11px;color:var(--text-soft);white-space:nowrap;">
+                  <strong style="color:#fff;">${fmtBRL(real)}</strong> / ${fmtBRL(meta)}
+                  <span class="${pctCls}" style="font-weight:700;margin-left:3px;">(${pct.toFixed(0)}%)</span>
+                </span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${barW}%;background:${barBg};"></div></div>
+              <div style="text-align:right;font-size:10px;">${statusHtml}</div>
+            </div>
+          `;
+        }).join(''));
+
+        // Bloco 7: Patrimônio & Metas
+        syncKayla();
+        const patTotal = state.investments.reduce((a, i) => a + Number(i.balance || 0), 0);
+        const patGoal = state.investments.reduce((a, i) => a + Number(i.goal || 0), 0);
+        const patPct = patGoal > 0 ? Math.min(100, (patTotal / patGoal) * 100) : 0;
+        setText('dash-patrimonio-total', fmtBRL(patTotal));
+        setText('dash-patrimonio-sub', `Meta Global: ${fmtBRL(patGoal)} • Falta: ${fmtBRL(Math.max(0, patGoal - patTotal))}`);
+        setText('dash-patrimonio-pct', `${patPct.toFixed(1).replace('.', ',')}% da meta global`);
+        if ($('dash-patrimonio-bar')) $('dash-patrimonio-bar').style.width = `${patPct}%`;
+
+        setHTML('dash-patrimonio-grid', state.investments.map(inv => {
+          const pct = Math.min(100, Math.round((Number(inv.balance || 0) / Math.max(1, Number(inv.goal || 1))) * 100));
+          const col = inv.color === 'purple' ? 'text-purple' : inv.color === 'sky' ? 'text-sky' : 'text-emerald';
+          const shortName = inv.id === 'kayla' ? 'Kayla 15a' : inv.name;
+          return `
+            <div class="fixed-stat">
+              <div class="flex-between" style="gap:4px;">
+                <span class="${col} truncate" style="font-size:10px;font-weight:700;">${shortName}</span>
+                <span style="font-size:10px;font-weight:700;color:var(--text-soft);">${pct}%</span>
+              </div>
+              <div class="fixed-stat-val truncate">${fmtBRL(inv.balance)}</div>
+            </div>
+          `;
+        }).join(''));
+      }
+
+      // ==================== MODAL METAS POR CATEGORIA ====================
+      window.openCategoryGoalsModal = function () {
+        const goals = state.categoryGoals || { ...DEFAULT_CATEGORY_GOALS };
+        const cats = Array.from(new Set([...Object.keys(DEFAULT_CATEGORY_GOALS), ...Object.keys(goals)]));
+        setHTML('cat-goals-inputs-container', cats.map(cat => `
+          <div class="flex-between" style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;">
+            <label style="font-size:12px;font-weight:600;">${cat}</label>
+            <input type="number" step="1" min="0" data-cat-goal="${cat}" value="${Number(goals[cat] || 0)}" style="width:120px;text-align:right;font-weight:700;" />
+          </div>
+        `).join(''));
+        if ($('categoryGoalsModal')) $('categoryGoalsModal').classList.remove('hidden');
+      };
+
+      window.saveCategoryGoalsModal = function (e) {
+        e.preventDefault();
+        const nextGoals = { ...(state.categoryGoals || DEFAULT_CATEGORY_GOALS) };
+        document.querySelectorAll('[data-cat-goal]').forEach(inp => {
+          const cat = inp.getAttribute('data-cat-goal');
+          const v = parseFloat(inp.value);
+          if (!isNaN(v) && v >= 0) nextGoals[cat] = Number(v.toFixed(2));
+        });
+        state.categoryGoals = nextGoals;
+        window.closeModal('categoryGoalsModal');
+        persistState(true);
+        renderAll();
+        window.showToast('Metas por categoria atualizadas!', 'emerald');
+      };
+
+      // ==================== RENDER: LANÇAMENTOS ====================
+      function populateTxFilters() {
+        const respSet = new Set(['Próprio']);
+        const catSet = new Set(Object.keys(DEFAULT_CATEGORY_GOALS));
+        state.txs.forEach(t => { if (t.responsavel) respSet.add(t.responsavel); if (t.categoria) catSet.add(t.categoria); });
+
+        const rSel = $('filter-resp');
+        if (rSel) {
+          const curR = rSel.value;
+          rSel.innerHTML = '<option value="ALL">Todos os Responsáveis</option>' + Array.from(respSet).sort().map(r => `<option value="${r}">${r}</option>`).join('');
+          if ([...rSel.options].some(o => o.value === curR)) rSel.value = curR;
+        }
+        const cSel = $('filter-cat');
+        if (cSel) {
+          const curC = cSel.value;
+          cSel.innerHTML = '<option value="ALL">Todas as Categorias</option>' + Array.from(catSet).sort().map(c => `<option value="${c}">${c}</option>`).join('');
+          if ([...cSel.options].some(o => o.value === curC)) cSel.value = curC;
+        }
+      }
+
+      window.renderTransactions = function () {
+        populateTxFilters();
+        const q = ($('filter-search')?.value || '').toLowerCase().trim();
+        const typeF = $('filter-type')?.value || 'ALL';
+        const cardF = $('filter-card')?.value || 'ALL';
+        const respF = $('filter-resp')?.value || 'ALL';
+        const catF = $('filter-cat')?.value || 'ALL';
+
+        let list = [...state.txs];
+        if (state.txScope === 'cycle') list = list.filter(t => t.competencia === state.currentCycle);
+        if (typeF !== 'ALL') list = list.filter(t => t.tipo === typeF);
+        if (cardF !== 'ALL') list = list.filter(t => t.cartao === cardF);
+        if (respF !== 'ALL') list = list.filter(t => t.responsavel === respF);
+        if (catF !== 'ALL') list = list.filter(t => t.categoria === catF);
+        if (q) list = list.filter(t => (t.descricao || '').toLowerCase().includes(q) || (t.responsavel || '').toLowerCase().includes(q));
+
+        list.sort((a, b) => (b.data !== a.data ? (b.data || '').localeCompare(a.data || '') : Number(b.id || 0) - Number(a.id || 0)));
+        const tot = list.reduce((a, b) => a + Number(b.valor || 0), 0);
+        setText('tx-counter-label', `${list.length} lançamento(s) • Total filtrado: ${fmtBRL(tot)} (Base: ${state.txs.length})`);
+
+        setHTML('tx-cards-list', list.length ? list.map(t => {
+          const isFam = t.responsavel && t.responsavel.startsWith('Familiar:');
+          return `
+            <div class="card card-compact stack-sm">
+              <div class="flex-between" style="align-items:flex-start;">
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:13px;font-weight:700;color:#fff;">${t.descricao}</div>
+                  <div class="kpi-sub">${fmtDateBR(t.data)} • ${t.cartao} (${t.competencia})</div>
+                </div>
+                <div style="text-align:right;flex-shrink:0;">
+                  <div class="${isFam ? 'text-amber' : 'text-white'}" style="font-size:14px;font-weight:800;">${fmtBRL(t.valor)}</div>
+                  <span class="kpi-sub">${t.parcela || 'À vista'}</span>
+                </div>
+              </div>
+              <div class="flex-between" style="padding-top:8px;border-top:1px solid var(--border);">
+                <div class="flex-row">
+                  <span class="badge badge-slate">${t.categoria}</span>
+                  <span class="badge ${isFam ? 'badge-amber' : 'badge-emerald'}">${t.responsavel}</span>
+                </div>
+                <div class="flex-row">
+                  <button type="button" onclick="openTxModal(${t.id})" class="btn btn-outline-sky btn-sm">Editar</button>
+                  <button type="button" onclick="deleteTx(${t.id})" class="btn btn-outline-rose btn-sm">Excluir</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('') : '<div class="card" style="text-align:center;font-size:12px;color:var(--text-muted);">Nenhum lançamento encontrado.</div>');
+
+        setHTML('tx-table-body', list.length ? list.map(t => {
+          const isFam = t.responsavel && t.responsavel.startsWith('Familiar:');
+          return `
+            <tr>
+              <td style="white-space:nowrap;color:var(--text-soft);">${fmtDateBR(t.data)}</td>
+              <td style="font-weight:600;color:#fff;">${t.descricao}</td>
+              <td style="white-space:nowrap;color:var(--text-soft);">${t.cartao}</td>
+              <td style="color:var(--text-muted);">${t.categoria}</td>
+              <td style="white-space:nowrap;"><span class="badge ${isFam ? 'badge-amber' : 'badge-emerald'}">${t.responsavel}</span></td>
+              <td style="white-space:nowrap;color:var(--text-soft);">${t.competencia}</td>
+              <td style="text-align:right;font-weight:700;white-space:nowrap;" class="${isFam ? 'text-amber' : 'text-white'}">${fmtBRL(t.valor)}</td>
+              <td style="text-align:center;white-space:nowrap;">
+                <button type="button" onclick="openTxModal(${t.id})" class="btn btn-outline-sky btn-sm">Editar</button>
+                <button type="button" onclick="deleteTx(${t.id})" class="btn btn-outline-rose btn-sm">✕</button>
+              </td>
+            </tr>
+          `;
+        }).join('') : '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">Nenhum lançamento encontrado.</td></tr>');
+      };
+
+      window.openTxModal = function (editId) {
+        const compSel = $('tx-comp');
+        if (compSel) compSel.innerHTML = CYCLES.map(c => `<option value="${c}">${c}</option>`).join('');
+        const existing = editId ? state.txs.find(t => Number(t.id) === Number(editId)) : null;
+        if (existing) {
+          setText('tx-modal-title', 'Editar Lançamento');
+          if ($('tx-edit-id')) $('tx-edit-id').value = existing.id;
+          if ($('tx-date')) $('tx-date').value = existing.data;
+          if ($('tx-value')) $('tx-value').value = existing.valor;
+          if ($('tx-desc')) $('tx-desc').value = existing.descricao;
+          if ($('tx-card')) $('tx-card').value = existing.cartao;
+          if (compSel) compSel.value = existing.competencia;
+          if ($('tx-cat')) $('tx-cat').value = existing.categoria;
+          if ($('tx-resp')) $('tx-resp').value = existing.responsavel;
+          if ($('tx-installments-wrap')) $('tx-installments-wrap').classList.add('hidden');
+        } else {
+          setText('tx-modal-title', 'Novo Lançamento');
+          if ($('tx-edit-id')) $('tx-edit-id').value = '';
+          if ($('tx-date')) $('tx-date').value = new Date().toISOString().slice(0, 10);
+          if ($('tx-value')) $('tx-value').value = '';
+          if ($('tx-desc')) $('tx-desc').value = '';
+          if ($('tx-card')) $('tx-card').value = 'Inter';
+          if (compSel) compSel.value = state.currentCycle;
+          if ($('tx-cat')) $('tx-cat').value = 'Alimentação';
+          if ($('tx-resp')) $('tx-resp').value = 'Próprio';
+          if ($('tx-installments')) $('tx-installments').value = '1';
+          if ($('tx-installments-wrap')) $('tx-installments-wrap').classList.remove('hidden');
+        }
+        if ($('txModal')) $('txModal').classList.remove('hidden');
+      };
+
+      window.saveTxForm = function (e) {
+        e.preventDefault();
+        const editId = $('tx-edit-id')?.value || '';
+        const data = $('tx-date')?.value || '';
+        const totalVal = parseFloat($('tx-value')?.value || '0');
+        const desc = ($('tx-desc')?.value || '').trim();
+        const cartao = $('tx-card')?.value || 'Inter';
+        const startComp = $('tx-comp')?.value || state.currentCycle;
+        const categoria = $('tx-cat')?.value || 'Alimentação';
+        const resp = $('tx-resp')?.value || 'Próprio';
+        const tipo = cartao === 'Conta Corrente' ? 'Débito / Pix' : 'Cartão de Crédito';
+
+        if (editId) {
+          const tx = state.txs.find(t => Number(t.id) === Number(editId));
+          if (tx) {
+            tx.data = data; tx.valor = Number(totalVal.toFixed(2)); tx.descricao = desc;
+            tx.cartao = cartao; tx.tipo = tipo; tx.competencia = startComp;
+            tx.ciclo = tipo === 'Débito / Pix' ? `Débito / Pix (${startComp})` : `Fatura ${startComp} (${cartao})`;
+            tx.categoria = categoria; tx.responsavel = resp;
+          }
+        } else {
+          const parcels = parseInt($('tx-installments')?.value || '1', 10) || 1;
+          let maxId = state.txs.reduce((m, t) => Math.max(m, Number(t.id || 0)), 0);
+          const startIdx = CYCLES.indexOf(startComp);
+          const valPerParcel = Number((totalVal / parcels).toFixed(2));
+          for (let i = 0; i < parcels; i++) {
+            const cyc = CYCLES[startIdx + i] || startComp;
+            maxId += 1;
+            const parcTag = parcels > 1 ? `${i + 1}/${parcels}` : 'À vista';
+            state.txs.push({
+              id: maxId, data, tipo, cartao, valor: valPerParcel, responsavel: resp,
+              descricao: parcels > 1 ? `${desc} - Parc ${parcTag} (${cyc})` : `${desc} (${cyc})`,
+              categoria, ciclo: tipo === 'Débito / Pix' ? `Débito / Pix (${cyc})` : `Fatura ${cyc} (${cartao})`,
+              competencia: cyc, parcela: parcTag, projetado: i > 0
+            });
+          }
+        }
+        window.closeModal('txModal');
+        persistState(true);
+        renderAll();
+        window.showToast(editId ? 'Lançamento atualizado!' : 'Lançamento salvo!', 'emerald');
+      };
+
+      window.deleteTx = function (id) {
+        state.txs = state.txs.filter(t => Number(t.id) !== Number(id));
+        if (!state.deletedTxIds.includes(id)) state.deletedTxIds.push(id);
+        persistState(true);
+        renderAll();
+        window.showToast('Lançamento excluído.', 'amber');
+      };
+
+      // ==================== RENDER: CONTAS FIXAS ====================
+      function renderFixed() {
+        const cyc = state.currentCycle;
+        const list = state.fixedByCycle[cyc] || [];
+        const delCount = (state.deletedFixedByCycle[cyc] || []).length;
+        const btnRestore = $('btn-restore-fixed');
+        if (btnRestore) {
+          if (delCount > 0) { btnRestore.classList.remove('hidden'); btnRestore.textContent = `Restaurar Excluídas (${delCount})`; }
+          else btnRestore.classList.add('hidden');
+        }
+
+        const tot = list.reduce((a, f) => a + Number(f.value || 0), 0);
+        const paid = list.filter(f => f.paid).reduce((a, f) => a + Number(f.value || 0), 0);
+        setText('fixed-total-val', fmtBRL(tot));
+        setText('fixed-paid-val', fmtBRL(paid));
+        setText('fixed-pending-val', fmtBRL(Math.max(0, tot - paid)));
+
+        setHTML('fixed-list', list.map((item, idx) => `
+          <div class="fixed-row ${item.paid ? 'paid' : ''}">
+            <button type="button" onclick="toggleFixedPaid(${idx})" class="fixed-check-btn">
+              <span class="check-box ${item.paid ? 'checked' : ''}">✓</span>
+              <div style="min-width:0;">
+                <div class="truncate" style="font-size:13px;font-weight:700;${item.paid ? 'text-decoration:line-through;color:#6ee7b7;opacity:0.8;' : 'color:#fff;'}">${item.name}</div>
+                <div class="kpi-sub">${item.due} • <span class="${item.paid ? 'text-emerald' : 'text-amber'}" style="font-weight:700;">${item.paid ? 'Pago' : 'Pendente'}</span></div>
+              </div>
+            </button>
+            <div class="flex-row" style="margin-left:auto;">
+              <input type="number" step="0.01" value="${Number(item.value).toFixed(2)}" onchange="updateFixedValue(${idx}, this.value)"
+                style="width:94px;min-height:36px;text-align:right;font-weight:700;font-size:12px;" />
+              <button type="button" onclick="deleteFixedItem(${idx})" class="btn btn-outline-rose btn-sm" style="min-width:36px;">×</button>
+            </div>
+          </div>
+        `).join(''));
+      }
+
+      window.toggleAddFixedBox = function () { if ($('add-fixed-box')) $('add-fixed-box').classList.toggle('hidden'); };
+      window.saveNewFixedItem = function (e) {
+        e.preventDefault();
+        const name = ($('fixed-new-name')?.value || '').trim();
+        const due = ($('fixed-new-due')?.value || '').trim();
+        const val = Number(parseFloat($('fixed-new-val')?.value || '0').toFixed(2));
+        const rep = Boolean($('fixed-new-replicate')?.checked);
+        const startIdx = CYCLES.indexOf(state.currentCycle);
+        (rep ? CYCLES.slice(startIdx) : [state.currentCycle]).forEach(c => {
+          if (!state.fixedByCycle[c]) state.fixedByCycle[c] = [];
+          state.fixedByCycle[c].push({ id: `f_custom_${Date.now()}_${c}`, name, due, value: val, paid: false });
+        });
+        if ($('fixed-new-name')) $('fixed-new-name').value = '';
+        if ($('fixed-new-val')) $('fixed-new-val').value = '';
+        if ($('add-fixed-box')) $('add-fixed-box').classList.add('hidden');
+        persistState(true); renderAll(); window.showToast('Conta fixa adicionada!', 'emerald');
+      };
+      window.toggleFixedPaid = function (idx) {
+        const list = state.fixedByCycle[state.currentCycle];
+        if (list && list[idx]) { list[idx].paid = !list[idx].paid; persistState(true); renderAll(); }
+      };
+      window.updateFixedValue = function (idx, rawVal) {
+        const list = state.fixedByCycle[state.currentCycle], v = parseFloat(rawVal);
+        if (list && list[idx] && !isNaN(v) && v >= 0) { list[idx].value = Number(v.toFixed(2)); persistState(true); renderAll(); }
+      };
+      window.deleteFixedItem = function (idx) {
+        const cyc = state.currentCycle, list = state.fixedByCycle[cyc];
+        if (!list || !list[idx]) return;
+        const removed = list.splice(idx, 1)[0];
+        const key = canonicalFixedKey(removed.name);
+        if (!state.deletedFixedByCycle[cyc]) state.deletedFixedByCycle[cyc] = [];
+        if (!state.deletedFixedByCycle[cyc].includes(key)) state.deletedFixedByCycle[cyc].push(key);
+        persistState(true); renderAll(); window.showToast(`"${removed.name}" removida de ${cyc}.`, 'amber');
+      };
+      window.restoreDeletedFixed = function () {
+        const cyc = state.currentCycle, defList = buildSeedFixedByCycle()[cyc] || [], curList = state.fixedByCycle[cyc] || [];
+        const curKeys = new Set(curList.map(i => canonicalFixedKey(i.name)));
+        defList.forEach(item => { if (!curKeys.has(canonicalFixedKey(item.name))) curList.push({ ...item }); });
+        if ((cyc === 'Jan/27' || cyc === 'Fev/27') && !curKeys.has('std_tim_movel')) {
+          curList.splice(2, 0, { id: `f_${cyc}_3`, name: 'Tim Móvel', due: 'Dia 07', value: 320, paid: false });
+        }
+        state.fixedByCycle[cyc] = curList; state.deletedFixedByCycle[cyc] = [];
+        persistState(true); renderAll(); window.showToast(`Contas restauradas em ${cyc}.`, 'emerald');
+      };
+
+      // ==================== RENDER: FAMILIARES ====================
+      function renderFamily() {
+        const cyc = state.currentCycle, s = getCycleSummary(cyc), grouped = {};
+        s.familyTxs.forEach(t => {
+          const p = t.responsavel.replace('Familiar:', '').trim();
+          if (!grouped[p]) grouped[p] = [];
+          grouped[p].push(t);
+        });
+        const names = Object.keys(grouped).sort();
+        setText('family-summary-badge', `A Receber: ${fmtBRL(s.familyPending)}`);
+        setHTML('family-cards-grid', names.length ? names.map(person => {
+          const items = grouped[person], tot = items.reduce((a, b) => a + Number(b.valor || 0), 0);
+          const isPaid = Boolean(state.familyPaid[`${cyc}|${person}`]);
+          return `
+            <div class="card card-compact stack-sm" style="${isPaid ? 'border-color:var(--emerald-border);background:rgba(16,185,129,0.06);' : 'background:var(--bg);'}">
+              <div class="flex-between">
+                <div>
+                  <div style="font-size:14px;font-weight:800;color:#fff;">${person}</div>
+                  <div class="kpi-sub">${items.length} item(ns)</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="${isPaid ? 'text-emerald' : 'text-amber'}" style="font-size:16px;font-weight:800;">${fmtBRL(tot)}</div>
+                  <span class="${isPaid ? 'text-emerald' : 'text-amber'}" style="font-size:10px;font-weight:700;">${isPaid ? 'Pago' : 'Pendente'}</span>
+                </div>
+              </div>
+              <details class="auth-details" style="padding:8px 10px;">
+                <summary style="font-size:11px;">Ver detalhamento (${items.length})</summary>
+                <div class="stack-sm" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;">
+                  ${items.map(i => `<div class="flex-between"><span class="truncate">${i.descricao}</span><strong>${fmtBRL(i.valor)}</strong></div>`).join('')}
+                </div>
+              </details>
+              <div class="flex-row">
+                <button type="button" onclick="toggleFamilyPaid('${person}')" class="btn btn-sm ${isPaid ? 'btn-slate' : 'btn-emerald'}" style="flex:1;">
+                  ${isPaid ? 'Marcar Pendente' : 'Marcar Pago'}
+                </button>
+                <button type="button" onclick="copyFamilyWhatsApp('${person}')" class="btn btn-outline-sky btn-sm">Copiar Cobrança WhatsApp</button>
+              </div>
+            </div>
+          `;
+        }).join('') : '<div class="kpi-sub" style="padding:16px;text-align:center;">Nenhum gasto de familiares neste ciclo.</div>');
+      }
+
+      window.toggleFamilyPaid = function (person) {
+        const key = `${state.currentCycle}|${person}`;
+        state.familyPaid[key] = !state.familyPaid[key];
+        persistState(true); renderAll();
+      };
+      window.copyFamilyWhatsApp = function (person) {
+        const cyc = state.currentCycle;
+        const items = state.txs.filter(t => t.competencia === cyc && t.responsavel === `Familiar: ${person}`);
+        const tot = items.reduce((a, b) => a + Number(b.valor || 0), 0);
+        const msg = [`Olá ${person}! Segue o resumo do cartão (${cyc}):`, ...items.map(i => `• ${i.descricao}: ${fmtBRL(i.valor)}`), `*Total: ${fmtBRL(tot)}*`].join('\n');
+        const ta = document.createElement('textarea');
+        ta.value = msg; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); window.showToast(`Cobrança de ${person} copiada!`, 'emerald'); } catch (e) {}
+        document.body.removeChild(ta);
+      };
+
+      // ==================== RENDER: INVESTIMENTOS & KAYLA ====================
+      function syncKayla() {
+        const ks = state.kaylaSelic;
+        const totalCotas = (ks.lots || []).reduce((a, l) => a + Number(l.cotas || 0), 0);
+        const bruto = Number((totalCotas * Number(ks.puAtual || 203.09)).toFixed(2));
+        const invK = state.investments.find(i => i.id === 'kayla' || i.isKaylaSelic);
+        if (invK) { invK.balance = bruto; invK.subtitle = `${totalCotas.toFixed(4).replace('.', ',')} cotas • Tesouro Selic (Nubank)`; }
+        return { totalCotas, bruto };
+      }
+
+      function renderInvestmentsAndKayla() {
+        const { totalCotas, bruto } = syncKayla();
+        const pat = state.investments.reduce((a, i) => a + Number(i.balance || 0), 0);
+        setText('inv-total-patrimonio', `Total Acumulado: ${fmtBRL(pat)}`);
+
+        setHTML('investments-grid', state.investments.map(inv => {
+          const pct = Math.min(100, Math.round((Number(inv.balance || 0) / Math.max(1, Number(inv.goal || 1))) * 100));
+          const bar = inv.color === 'purple' ? 'var(--purple)' : inv.color === 'sky' ? 'var(--sky)' : 'var(--emerald)';
+          const bd = inv.color === 'purple' ? 'var(--purple-border)' : inv.color === 'sky' ? 'var(--sky-border)' : 'var(--emerald-border)';
+          return `
+            <div class="card card-compact stack-sm" style="border-color:${bd};background:var(--bg);">
+              <div class="flex-between" style="align-items:flex-start;">
+                <div>
+                  <div style="font-size:14px;font-weight:800;color:#fff;">${inv.name}</div>
+                  <div class="kpi-sub">${inv.subtitle || ''}</div>
+                </div>
+                <span class="badge badge-slate">${pct}%</span>
+              </div>
+              <div style="font-size:20px;font-weight:800;color:#fff;">${fmtBRL(inv.balance)}</div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${bar};"></div></div>
+              <div class="flex-between kpi-sub">
+                <span>Meta: ${fmtBRL(inv.goal)}</span>
+                <span>Falta: ${fmtBRL(Math.max(0, Number(inv.goal) - Number(inv.balance)))}</span>
+              </div>
+            </div>
+          `;
+        }).join(''));
+
+        const hist = [...(state.investmentHistory || [])].sort((a, b) => Number(b.id) - Number(a.id));
+        setHTML('inv-history-list', hist.length ? hist.map(h => `
+          <div class="flex-between" style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;">
+            <div>
+              <strong>${h.invName}</strong> <span class="text-muted">• ${fmtDateBR(h.date)} (${h.cycle || ''})</span>
+              <div class="kpi-sub">${h.note || ''}</div>
+            </div>
+            <strong class="${h.type === 'resgate' ? 'text-rose' : 'text-emerald'}">${h.type === 'resgate' ? '-' : '+'}${fmtBRL(h.value)}</strong>
+          </div>
+        `).join('') : '<p class="kpi-sub">Nenhuma movimentação registrada.</p>');
+
+        const ks = state.kaylaSelic;
+        const rateAA = (Number(ks.selicRate || 11) + 0.11) / 100;
+        const projBruto = bruto * Math.pow(1 + rateAA, 4.25);
+        const projLiq = bruto + (projBruto - bruto) * 0.85;
+        setText('kayla-kpi-cotas', totalCotas.toFixed(4).replace('.', ','));
+        setText('kayla-kpi-pu', fmtBRL(ks.puAtual));
+        setText('kayla-kpi-bruto', fmtBRL(bruto));
+        setText('kayla-kpi-liq', fmtBRL(projLiq));
+
+        setHTML('kayla-lots-list', (ks.lots || []).map(lot => `
+          <div class="flex-between" style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;">
+            <div>
+              <strong>${lot.title || 'Tesouro Selic 2031'} • ${Number(lot.cotas).toFixed(4).replace('.', ',')} cotas</strong>
+              <div class="kpi-sub">Compra: ${fmtDateBR(lot.date)} • PU: ${fmtBRL(lot.puCompra)} • ${lot.rate || 'Selic + 0,11%'}</div>
+            </div>
+            <div class="flex-row">
+              <strong class="text-emerald">${fmtBRL(Number(lot.cotas) * Number(ks.puAtual))}</strong>
+              <button type="button" onclick="deleteKaylaLot(${lot.id})" class="btn btn-outline-rose btn-sm">✕</button>
+            </div>
+          </div>
+        `).join(''));
+
+        renderKaylaSVG();
+      }
+
+      // ==================== MODAIS RENDA, INVESTIMENTOS & KAYLA ====================
+      window.openIncomeModal = function () {
+        const inc = state.incomes[state.currentCycle] || { base: 8621.58, extra: 0 };
+        if ($('inc-base-input')) $('inc-base-input').value = inc.base;
+        if ($('inc-extra-input')) $('inc-extra-input').value = inc.extra;
+        if ($('incomeModal')) $('incomeModal').classList.remove('hidden');
+      };
+      window.saveIncomeModal = function (e) {
+        e.preventDefault();
+        const base = Number(parseFloat($('inc-base-input')?.value || '0').toFixed(2));
+        const extra = Number(parseFloat($('inc-extra-input')?.value || '0').toFixed(2));
+        state.incomes[state.currentCycle] = { base, extra, total: Number((base + extra).toFixed(2)) };
+        window.closeModal('incomeModal'); persistState(true); renderAll();
+        window.showToast(`Renda de ${state.currentCycle} atualizada!`, 'emerald');
+      };
+
+      window.openInvModal = function () {
+        const sel = $('inv-mov-target');
+        if (sel) {
+          sel.innerHTML = state.investments
+            .filter(i => !i.isKaylaSelic && i.id !== 'kayla')
+            .map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+        }
+        if ($('inv-mov-val')) $('inv-mov-val').value = '';
+        if ($('inv-mov-note')) $('inv-mov-note').value = '';
+        if ($('inv-mov-affect-balance')) $('inv-mov-affect-balance').checked = false;
+        if ($('invModal')) $('invModal').classList.remove('hidden');
+      };
+      window.saveInvMovement = function (e) {
+        e.preventDefault();
+        const id = $('inv-mov-target')?.value || '';
+        const type = $('inv-mov-type')?.value || 'aporte';
+        const val = Number(parseFloat($('inv-mov-val')?.value || '0').toFixed(2));
+        const note = ($('inv-mov-note')?.value || '').trim();
+        const affectBalance = Boolean($('inv-mov-affect-balance')?.checked);
+        const inv = state.investments.find(i => i.id === id);
+        if (!inv) return;
+        inv.balance = Number(Math.max(0, Number(inv.balance || 0) + (type === 'resgate' ? -val : val)).toFixed(2));
+        const nextId = (state.investmentHistory || []).reduce((m, h) => Math.max(m, Number(h.id || 0)), 0) + 1;
+        const today = new Date().toISOString().slice(0, 10);
+        state.investmentHistory.push({ id: nextId, date: today, invId: inv.id, invName: inv.name, type, value: val, note: note || type, affectBalance, cycle: state.currentCycle });
+        if (affectBalance && type === 'aporte') {
+          const maxTxId = state.txs.reduce((m, t) => Math.max(m, Number(t.id || 0)), 0) + 1;
+          state.txs.push({
+            id: maxTxId, data: today, tipo: 'Débito / Pix', cartao: 'Conta Corrente', valor: val, responsavel: 'Próprio',
+            descricao: `Aporte ${inv.name} (${state.currentCycle})`, categoria: 'Compras & Variedades',
+            ciclo: `Débito / Pix (${state.currentCycle})`, competencia: state.currentCycle, parcela: 'À vista', projetado: false
+          });
+        }
+        window.closeModal('invModal'); persistState(true); renderAll(); window.showToast('Movimentação registrada!', 'emerald');
+      };
+
+      window.openKaylaLotModal = function (mode) {
+        const isParams = mode === 'params';
+        setText('kayla-modal-title', isParams ? 'Editar PU & Taxa Selic' : 'Adicionar Lote • Kayla');
+        if ($('kayla-params-form')) $('kayla-params-form').classList.toggle('hidden', !isParams);
+        if ($('kayla-lot-form')) $('kayla-lot-form').classList.toggle('hidden', isParams);
+        if (isParams) {
+          if ($('kayla-pu-input')) $('kayla-pu-input').value = state.kaylaSelic.puAtual || 203.09;
+          if ($('kayla-selic-input')) $('kayla-selic-input').value = state.kaylaSelic.selicRate || 11;
+        } else {
+          if ($('kayla-lot-date')) $('kayla-lot-date').value = new Date().toISOString().slice(0, 10);
+          if ($('kayla-lot-cotas')) $('kayla-lot-cotas').value = '';
+          if ($('kayla-lot-pu')) $('kayla-lot-pu').value = state.kaylaSelic.puAtual || 203.09;
+          if ($('kayla-lot-rate')) $('kayla-lot-rate').value = 'Selic + 0,11%';
+          if ($('kayla-lot-note')) $('kayla-lot-note').value = '';
+        }
+        if ($('kaylaLotModal')) $('kaylaLotModal').classList.remove('hidden');
+      };
+      window.saveKaylaParams = function (e) {
+        e.preventDefault();
+        state.kaylaSelic.puAtual = Number(parseFloat($('kayla-pu-input')?.value || '203.09').toFixed(2));
+        state.kaylaSelic.selicRate = Number(parseFloat($('kayla-selic-input')?.value || '11').toFixed(2));
+        window.closeModal('kaylaLotModal'); persistState(true); renderAll(); window.showToast('PU e Selic atualizados!', 'emerald');
+      };
+      window.saveKaylaNewLot = function (e) {
+        e.preventDefault();
+        const date = $('kayla-lot-date')?.value || '';
+        const cotas = Number(parseFloat($('kayla-lot-cotas')?.value || '0').toFixed(4));
+        const puCompra = Number(parseFloat($('kayla-lot-pu')?.value || '0').toFixed(2));
+        const rate = ($('kayla-lot-rate')?.value || '').trim();
+        const note = ($('kayla-lot-note')?.value || '').trim();
+        const nextId = (state.kaylaSelic.lots || []).reduce((m, l) => Math.max(m, Number(l.id || 0)), 0) + 1;
+        state.kaylaSelic.lots.push({ id: nextId, date, title: 'Tesouro Selic 2031', institution: 'Nubank', cotas, puCompra, valorInvestido: Number((cotas * puCompra).toFixed(2)), rate, note });
+        window.closeModal('kaylaLotModal'); persistState(true); renderAll(); window.showToast('Lote adicionado!', 'emerald');
+      };
+      window.deleteKaylaLot = function (lotId) {
+        state.kaylaSelic.lots = (state.kaylaSelic.lots || []).filter(l => Number(l.id) !== Number(lotId));
+        persistState(true); renderAll(); window.showToast('Lote removido.', 'amber');
+      };
+
+      // ==================== BACKUP JSON ====================
+      window.exportBackupJson = function () {
+        const blob = new Blob([JSON.stringify({ ...state, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `backup-gestao-kleison-v9.8-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click(); URL.revokeObjectURL(url);
+        window.showToast('Backup JSON exportado!', 'emerald');
+      };
+      window.importBackupJson = function (ev) {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try { state = normalizeState(JSON.parse(e.target.result)); persistState(true); renderAll(); window.showToast('Backup importado!', 'emerald'); }
+          catch (err) { window.showToast('Arquivo JSON inválido.', 'rose'); }
+        };
+        reader.readAsText(file);
+      };
+
+      // ==================== RENDER GLOBAL & BOOT ====================
+      function renderAll() {
+        const sel = $('cycle-select');
+        if (sel) {
+          if (sel.options.length !== CYCLES.length) {
+            sel.innerHTML = CYCLES.map(c => `<option value="${c}">${c}</option>`).join('');
+          }
+          sel.value = state.currentCycle;
+        }
+        if ($('tx-scope-select')) $('tx-scope-select').value = state.txScope || 'cycle';
+        renderSummary();
+        window.renderTransactions();
+        renderFixed();
+        renderFamily();
+        renderInvestmentsAndKayla();
+      }
+
+      (function boot() {
+        updateGateModeUI();
+        const savedFb = localStorage.getItem(FB_CONFIG_KEY);
+        if (savedFb) {
+          try {
+            const cfg = JSON.parse(savedFb);
+            if (cfg && cfg.apiKey && cfg.projectId) {
+              if ($('gate-fb-config')) $('gate-fb-config').value = 'const firebaseConfig = ' + JSON.stringify(cfg, null, 2) + ';';
+              initFirebaseFromConfig(cfg);
+            }
+          } catch (e) {}
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>
+```
