@@ -509,17 +509,6 @@
       margin-top: 6px;
     }
 
-    .cash-risk-box {
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      background: rgba(2, 6, 23, 0.52);
-      border: 1px solid var(--border-strong);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
     /* Barra de Comprometimento 100% */
     .commit-wrap {
       margin-top: 14px;
@@ -613,7 +602,7 @@
       padding: 12px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 6px;
       min-width: 0;
     }
@@ -671,6 +660,19 @@
     .cc-sky { background: rgba(56, 189, 248, 0.06); border-color: var(--sky-border); }
     .cc-amber { background: rgba(245, 158, 11, 0.06); border-color: var(--amber-border); }
     .cc-purple { background: rgba(168, 85, 247, 0.06); border-color: var(--purple-border); }
+    .cc-card-btn {
+      width: 100%;
+      text-align: left;
+      align-items: stretch;
+      justify-content: flex-start;
+      opacity: 0.78;
+    }
+    .cc-card-btn:hover { opacity: 1; }
+    .cc-card-btn.selected {
+      opacity: 1;
+      box-shadow: 0 0 0 2px rgba(248, 250, 252, 0.25);
+      transform: translateY(-1px);
+    }
     .cc-val { font-size: 12px; font-weight: 800; color: #ffffff; }
     @media (min-width: 640px) { .cc-val { font-size: 18px; } }
     .cc-meta { font-size: 9px; color: var(--text-muted); line-height: 1.3; }
@@ -952,6 +954,15 @@
             <span class="sidebar-label truncate">Lançamentos</span>
           </button>
 
+          <button type="button" data-tab="cartoes" onclick="switchTab('cartoes')" title="Cartões" class="tab-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+              <line x1="6" y1="15" x2="10" y2="15"></line>
+            </svg>
+            <span class="sidebar-label truncate">Cartões</span>
+          </button>
+
           <button type="button" data-tab="fixas" onclick="switchTab('fixas')" title="Contas Fixas" class="tab-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="4" width="18" height="18" rx="2"></rect>
@@ -1061,18 +1072,16 @@
                 <div id="kpi-balance-sub" class="kpi-sub" style="margin-top:4px;font-size:12px;">
                   Despesas Próprias Totais: R$ 0,00
                 </div>
+                <div class="flex-row" style="margin-top:6px;gap:8px;">
+                  <span style="font-size:11px;color:var(--text-soft);">
+                    Caixa Líquido (Sem Reembolso): <strong id="kpi-cash-no-reimb" class="text-emerald">R$ 0,00</strong>
+                  </span>
+                  <span id="kpi-cash-no-reimb-badge" class="badge badge-emerald">Margem segura</span>
+                </div>
               </div>
               <div id="income-deficit-badge" class="badge badge-rose hidden" style="font-size:11px;padding:6px 10px;">
                 Déficit
               </div>
-            </div>
-
-            <div id="kpi-cash-risk-box" class="cash-risk-box">
-              <div class="flex-between" style="gap:8px;">
-                <span style="font-size:11px;font-weight:700;color:var(--text-soft);">Caixa Líquido (Sem Reembolso)</span>
-                <strong id="kpi-cash-no-reimb" style="font-size:14px;font-weight:800;" class="text-emerald">R$ 0,00</strong>
-              </div>
-              <div id="kpi-cash-no-reimb-sub" class="kpi-sub">Sem reembolsos pendentes no ciclo</div>
             </div>
 
             <div class="commit-wrap">
@@ -1113,22 +1122,28 @@
               <div id="kpi-fixed-sub" class="kpi-sub">Pago vs. Pendente</div>
             </div>
 
-            <div class="kpi-card">
+            <div id="kpi-debit-card" class="kpi-card">
               <div class="kpi-top">
                 <span class="kpi-label">Total de Débito</span>
                 <span id="kpi-debit-trend" class="badge badge-slate">—</span>
               </div>
               <div id="kpi-debit-total" class="kpi-val text-sky">R$ 0,00</div>
-              <div id="kpi-debit-sub" class="kpi-sub">0 lançamento(s) no ciclo</div>
+              <div class="progress-track">
+                <div id="kpi-debit-ceiling-bar" class="progress-fill" style="width:0%;background:var(--emerald);"></div>
+              </div>
+              <div id="kpi-debit-sub" class="kpi-sub">Teto R$ 1.300 (0%) • 0 lanç.</div>
             </div>
 
-            <div class="kpi-card">
+            <div id="kpi-credit-card" class="kpi-card">
               <div class="kpi-top">
                 <span class="kpi-label">Cartões de Crédito</span>
                 <span id="kpi-credit-trend" class="badge badge-slate">—</span>
               </div>
               <div id="kpi-credit-total" class="kpi-val text-purple">R$ 0,00</div>
-              <div id="kpi-credit-sub" class="kpi-sub">Total Faturas (c/ Fam.): R$ 0,00</div>
+              <div class="progress-track">
+                <div id="kpi-credit-ceiling-bar" class="progress-fill" style="width:0%;background:var(--emerald);"></div>
+              </div>
+              <div id="kpi-credit-sub" class="kpi-sub">Teto R$ 2.650 (0%) • Faturas: R$ 0,00</div>
             </div>
           </div>
 
@@ -1354,6 +1369,74 @@
           </div>
         </section>
 
+        <!-- ==================== ABA 2B: CARTÕES (#tab-cartoes) ==================== -->
+        <section id="tab-cartoes" class="tab-panel hidden section-stack">
+          <div class="card stack-md">
+            <div class="flex-between">
+              <div>
+                <h2 style="margin:0;font-size:16px;font-weight:800;">Faturas por Cartão</h2>
+                <p class="kpi-sub" style="margin:2px 0 0;">Selecione um cartão para visualizar a fatura atual e os lançamentos futuros</p>
+              </div>
+              <button type="button" id="btn-launch-selected-card" onclick="openTxModal(null, getSelectedCardTab())" class="btn btn-emerald btn-sm">
+                + Lançar neste cartão
+              </button>
+            </div>
+
+            <!-- Seletor de Cartão (3 colunas fixas) -->
+            <div id="cards-tab-selector" class="grid-3-fixed"></div>
+
+            <!-- Resumo Compacto do Cartão Selecionado -->
+            <div id="cards-tab-summary" class="grid-3-fixed">
+              <div class="fixed-stat">
+                <span class="kpi-label truncate" style="display:block;">Fatura Atual (<span class="cycle-label">Dez/26</span>)</span>
+                <div id="cards-sum-current" class="fixed-stat-val truncate">R$ 0,00</div>
+                <div id="cards-sum-current-sub" class="kpi-sub truncate">Próp: R$ 0,00 • Fam: R$ 0,00</div>
+              </div>
+              <div class="fixed-stat" style="border-color:var(--sky-border);background:rgba(56,189,248,0.06);">
+                <span class="text-sky truncate" style="display:block;font-size:11px;font-weight:600;">Lançamentos Futuros</span>
+                <div id="cards-sum-future" class="fixed-stat-val text-sky truncate">R$ 0,00</div>
+                <div id="cards-sum-future-sub" class="kpi-sub truncate">0 mês(es) futuro(s)</div>
+              </div>
+              <div class="fixed-stat" style="border-color:var(--purple-border);background:rgba(168,85,247,0.06);">
+                <span class="text-purple truncate" style="display:block;font-size:11px;font-weight:600;">Total Comprometido</span>
+                <div id="cards-sum-total" class="fixed-stat-val text-purple truncate">R$ 0,00</div>
+                <div id="cards-sum-total-sub" class="kpi-sub truncate">Atual + Futuros</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloco 1: Fatura Atual -->
+          <div class="card stack-md">
+            <div class="flex-between">
+              <div>
+                <h3 style="margin:0;font-size:15px;font-weight:800;">
+                  Fatura Atual — <span id="cards-current-title-card">Mercado Pago</span> (<span class="cycle-label">Dez/26</span>)
+                </h3>
+                <p id="cards-current-counter" class="kpi-sub" style="margin:2px 0 0;">0 lançamento(s)</p>
+              </div>
+              <div class="flex-row" id="cards-resp-filter-group">
+                <button type="button" data-card-filter="ALL" onclick="setCardsTabFilter('ALL')" class="btn btn-emerald btn-sm">Todos</button>
+                <button type="button" data-card-filter="OWN" onclick="setCardsTabFilter('OWN')" class="btn btn-slate btn-sm">Próprio</button>
+                <button type="button" data-card-filter="FAMILY" onclick="setCardsTabFilter('FAMILY')" class="btn btn-slate btn-sm">Familiares</button>
+              </div>
+            </div>
+            <div id="cards-tab-current-list" class="stack-sm"></div>
+          </div>
+
+          <!-- Bloco 2: Faturas & Lançamentos Futuros -->
+          <div class="card stack-md">
+            <div class="flex-between">
+              <div>
+                <h3 style="margin:0;font-size:15px;font-weight:800;">
+                  Faturas &amp; Lançamentos Futuros — <span id="cards-future-title-card">Mercado Pago</span>
+                </h3>
+                <p id="cards-future-counter" class="kpi-sub" style="margin:2px 0 0;">Parcelas projetadas e compras já lançadas nos próximos ciclos</p>
+              </div>
+            </div>
+            <div id="cards-tab-future-list" class="stack-sm"></div>
+          </div>
+        </section>
+
         <!-- ==================== ABA 3: CONTAS FIXAS (#tab-fixas) ==================== -->
         <section id="tab-fixas" class="tab-panel hidden section-stack">
           <div class="card stack-md">
@@ -1419,6 +1502,13 @@
                 <p class="kpi-sub" style="margin:2px 0 0;">Visão consolidada por pessoa com detalhe expansível e cópia para WhatsApp</p>
               </div>
               <span id="family-summary-badge" class="badge badge-amber" style="font-size:11px;padding:6px 12px;">A Receber: R$ 0,00</span>
+            </div>
+            <div class="stack-sm">
+              <div class="flex-row">
+                <span class="kpi-label">Filtrar por cartão</span>
+                <div id="family-card-filter-group" class="flex-row"></div>
+              </div>
+              <p id="family-filter-note" class="kpi-sub hidden" style="margin:0;"></p>
             </div>
             <div id="family-cards-grid" class="grid-1-2"></div>
           </div>
@@ -1833,6 +1923,8 @@
         'Saúde & Cuidados': 400,
         'Assinaturas & Serviços': 200
       };
+      const DEBIT_CEILING = 1300;
+      const CREDIT_OWN_CEILING = 2650;
 
       // ==================== 123 LANÇAMENTOS REAIS (BACKUP 03/12/2026) ====================
       const RAW_REAL_TXS = [
@@ -2112,7 +2204,7 @@
         if (!raw || typeof raw !== 'object') return def;
         let normTab = raw.activeTab || 'dashboard';
         if (normTab === 'resumo') normTab = 'dashboard';
-        if (!['dashboard', 'lancamentos', 'fixas', 'familiares', 'bens'].includes(normTab)) normTab = 'dashboard';
+        if (!['dashboard', 'lancamentos', 'cartoes', 'fixas', 'familiares', 'bens'].includes(normTab)) normTab = 'dashboard';
 
         let normSub = raw.bensSubtab || raw.activeBensSubtab || 'investimentos';
         if (normSub === 'financiamentos' || (normSub !== 'investimentos' && normSub !== 'kayla')) {
@@ -2165,11 +2257,11 @@
         merged.txs = rawTxs
           .filter(t => t && !delTxSet.has(t.id))
           .map(t => {
-            if (t.cartao === 'Santander') {
+            if (t.cartao === 'Santander' || (typeof t.ciclo === 'string' && t.ciclo.includes('Santander'))) {
               return {
                 ...t,
-                cartao: 'Mercado Pago',
-                ciclo: typeof t.ciclo === 'string' ? t.ciclo.replace(/\(Santander\)/g, '(Mercado Pago)') : t.ciclo,
+                cartao: t.cartao === 'Santander' ? 'Mercado Pago' : t.cartao,
+                ciclo: typeof t.ciclo === 'string' ? t.ciclo.replace(/Santander/g, 'Mercado Pago') : t.ciclo,
                 descricao: typeof t.descricao === 'string' ? t.descricao.replace(/\(Santander\)/g, '(Mercado Pago)') : t.descricao
               };
             }
@@ -2612,6 +2704,10 @@
       let sidebarCollapsed = false;
       let mobileSidebarOpen = false;
       const evoVisible = { income: true, expense: true, balance: true };
+      let selectedCardTab = 'Mercado Pago';
+      let cardsTabRespFilter = 'ALL';
+      let familyCardFilter = 'ALL';
+      window.getSelectedCardTab = function () { return selectedCardTab; };
 
       function applySidebarState() {
         const sb = $('sidebar'), ov = $('sidebarBackdrop');
@@ -2620,6 +2716,198 @@
           sb.classList.toggle('mobile-open', mobileSidebarOpen);
         }
         if (ov) ov.classList.toggle('hidden', !mobileSidebarOpen);
+      }
+
+      window.openTxModal = function (editId, presetCard) {
+        const compSel = $('tx-comp');
+        if (compSel) compSel.innerHTML = CYCLES.map(c => `<option value="${c}">${c}</option>`).join('');
+        const existing = editId ? state.txs.find(t => Number(t.id) === Number(editId)) : null;
+        if (existing) {
+          setText('tx-modal-title', 'Editar Lançamento');
+          if ($('tx-edit-id')) $('tx-edit-id').value = existing.id;
+          if ($('tx-date')) $('tx-date').value = existing.data;
+          if ($('tx-value')) $('tx-value').value = existing.valor;
+          if ($('tx-desc')) $('tx-desc').value = existing.descricao;
+          if ($('tx-card')) $('tx-card').value = existing.cartao;
+          if (compSel) compSel.value = existing.competencia;
+          if ($('tx-cat')) $('tx-cat').value = existing.categoria;
+          if ($('tx-resp')) $('tx-resp').value = existing.responsavel;
+          if ($('tx-installments-wrap')) $('tx-installments-wrap').classList.add('hidden');
+        } else {
+          setText('tx-modal-title', 'Novo Lançamento');
+          if ($('tx-edit-id')) $('tx-edit-id').value = '';
+          if ($('tx-date')) $('tx-date').value = new Date().toISOString().slice(0, 10);
+          if ($('tx-value')) $('tx-value').value = '';
+          if ($('tx-desc')) $('tx-desc').value = '';
+          if ($('tx-card')) $('tx-card').value = presetCard || 'Inter';
+          if (compSel) compSel.value = state.currentCycle;
+          if ($('tx-cat')) $('tx-cat').value = 'Alimentação';
+          if ($('tx-resp')) $('tx-resp').value = 'Próprio';
+          if ($('tx-installments')) $('tx-installments').value = '1';
+          if ($('tx-installments-wrap')) $('tx-installments-wrap').classList.remove('hidden');
+        }
+        if ($('txModal')) $('txModal').classList.remove('hidden');
+      };
+
+      // ==================== RENDER: ABA CARTÕES ====================
+      window.selectCardsTabCard = function (cardName) {
+        selectedCardTab = cardName;
+        renderCardsTab();
+      };
+
+      window.setCardsTabFilter = function (filter) {
+        cardsTabRespFilter = filter;
+        renderCardsTab();
+      };
+
+      function renderCardsTab() {
+        const cyc = state.currentCycle;
+        const curIdx = CYCLES.indexOf(cyc);
+        const cardDefs = [
+          { key: 'Mercado Pago', label: 'M. Pago', cls: 'cc-sky', color: 'text-sky' },
+          { key: 'Inter', label: 'Inter', cls: 'cc-amber', color: 'text-amber' },
+          { key: 'Nubank', label: 'Nubank', cls: 'cc-purple', color: 'text-purple' }
+        ];
+
+        // Seletor de 3 cartões
+        setHTML('cards-tab-selector', cardDefs.map(m => {
+          const items = state.txs.filter(t => t.competencia === cyc && t.cartao === m.key);
+          const tot = items.reduce((a, b) => a + Number(b.valor || 0), 0);
+          const isSel = selectedCardTab === m.key;
+          return `
+            <button type="button" onclick="selectCardsTabCard('${m.key}')" class="cc-card cc-card-btn ${m.cls} ${isSel ? 'selected' : ''}">
+              <div class="flex-between" style="gap:4px;">
+                <span class="${m.color} truncate" style="font-size:11px;font-weight:800;">${m.label}</span>
+                <span style="font-size:10px;color:var(--text-muted);">${items.length}x</span>
+              </div>
+              <div class="cc-val truncate">${fmtBRL(tot)}</div>
+              <div class="cc-meta truncate">${isSel ? 'Selecionado' : 'Ver fatura'}</div>
+            </button>
+          `;
+        }).join(''));
+
+        setText('cards-current-title-card', selectedCardTab);
+        setText('cards-future-title-card', selectedCardTab);
+        const btnLaunch = $('btn-launch-selected-card');
+        if (btnLaunch) btnLaunch.textContent = `+ Lançar em ${selectedCardTab}`;
+
+        // Lançamentos do cartão selecionado no ciclo atual e nos ciclos futuros
+        const cardAllTxs = state.txs.filter(t => t.cartao === selectedCardTab);
+        const currentTxs = cardAllTxs.filter(t => t.competencia === cyc);
+        const curTotal = currentTxs.reduce((a, b) => a + Number(b.valor || 0), 0);
+        const curOwn = currentTxs.filter(t => t.responsavel === 'Próprio').reduce((a, b) => a + Number(b.valor || 0), 0);
+        const curFam = curTotal - curOwn;
+
+        const futureByCycle = new Map();
+        cardAllTxs.forEach(t => {
+          const idx = CYCLES.indexOf(t.competencia);
+          if (idx > curIdx) {
+            if (!futureByCycle.has(t.competencia)) futureByCycle.set(t.competencia, []);
+            futureByCycle.get(t.competencia).push(t);
+          }
+        });
+        const orderedFutureCycles = CYCLES.filter(c => futureByCycle.has(c));
+        const futureTotal = orderedFutureCycles.reduce((acc, c) =>
+          acc + futureByCycle.get(c).reduce((s, t) => s + Number(t.valor || 0), 0), 0);
+
+        setText('cards-sum-current', fmtBRL(curTotal));
+        setText('cards-sum-current-sub', `Próp: ${fmtBRL(curOwn)} • Fam: ${fmtBRL(curFam)}`);
+        setText('cards-sum-future', fmtBRL(futureTotal));
+        setText('cards-sum-future-sub', `${orderedFutureCycles.length} mês(es) futuro(s)`);
+        setText('cards-sum-total', fmtBRL(curTotal + futureTotal));
+        setText('cards-sum-total-sub', `${currentTxs.length} atual • ${orderedFutureCycles.reduce((a, c) => a + futureByCycle.get(c).length, 0)} futuro(s)`);
+
+        // Atualiza estilo dos botões de filtro rápido
+        document.querySelectorAll('[data-card-filter]').forEach(btn => {
+          const act = btn.getAttribute('data-card-filter') === cardsTabRespFilter;
+          btn.className = act ? 'btn btn-emerald btn-sm' : 'btn btn-slate btn-sm';
+        });
+
+        // Bloco 1: Lista da Fatura Atual
+        let filteredCurrent = [...currentTxs];
+        if (cardsTabRespFilter === 'OWN') filteredCurrent = filteredCurrent.filter(t => t.responsavel === 'Próprio');
+        else if (cardsTabRespFilter === 'FAMILY') filteredCurrent = filteredCurrent.filter(t => t.responsavel && t.responsavel.startsWith('Familiar:'));
+
+        filteredCurrent.sort((a, b) => {
+          const ca = Number(a.createdAt || 0), cb = Number(b.createdAt || 0);
+          if (cb !== ca) return cb - ca;
+          const ia = Number(a.id || 0), ib = Number(b.id || 0);
+          if (ib !== ia) return ib - ia;
+          return (b.data || '').localeCompare(a.data || '');
+        });
+
+        const filtTotal = filteredCurrent.reduce((a, b) => a + Number(b.valor || 0), 0);
+        setText('cards-current-counter', `${filteredCurrent.length} lançamento(s) • Subtotal: ${fmtBRL(filtTotal)}`);
+
+        setHTML('cards-tab-current-list', filteredCurrent.length ? filteredCurrent.map(t => {
+          const isFam = t.responsavel && t.responsavel.startsWith('Familiar:');
+          return `
+            <div class="fixed-row" style="align-items:flex-start;">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:13px;font-weight:700;color:#fff;">${escapeHtml(t.descricao)}</div>
+                <div class="kpi-sub">${fmtDateBR(t.data)} • ${escapeHtml(t.categoria)} • ${escapeHtml(t.parcela || 'À vista')}</div>
+                <div class="flex-row" style="margin-top:6px;">
+                  <span class="badge ${isFam ? 'badge-amber' : 'badge-emerald'}">${escapeHtml(t.responsavel)}</span>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+                <strong class="${isFam ? 'text-amber' : 'text-white'}" style="font-size:14px;">${fmtBRL(t.valor)}</strong>
+                <div class="flex-row">
+                  <button type="button" onclick="openTxModal(${Number(t.id)})" class="btn btn-outline-sky btn-sm">Editar</button>
+                  <button type="button" onclick="deleteTx(${Number(t.id)})" class="btn btn-outline-rose btn-sm">✕</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('') : '<div class="kpi-sub" style="padding:14px;text-align:center;">Nenhum lançamento neste filtro para a fatura atual.</div>');
+
+        // Bloco 2: Faturas & Lançamentos Futuros agrupados por ciclo
+        const totalFutureItems = orderedFutureCycles.reduce((a, c) => a + futureByCycle.get(c).length, 0);
+        setText('cards-future-counter', `${totalFutureItems} lançamento(s) em ${orderedFutureCycles.length} fatura(s) futura(s) • Total: ${fmtBRL(futureTotal)}`);
+
+        setHTML('cards-tab-future-list', orderedFutureCycles.length ? orderedFutureCycles.map(fCyc => {
+          const items = futureByCycle.get(fCyc).slice().sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+          const mTot = items.reduce((a, b) => a + Number(b.valor || 0), 0);
+          const mOwn = items.filter(t => t.responsavel === 'Próprio').reduce((a, b) => a + Number(b.valor || 0), 0);
+          const mFam = mTot - mOwn;
+          return `
+            <details class="auth-details">
+              <summary style="gap:8px;flex-wrap:wrap;">
+                <div class="flex-row">
+                  <span class="badge badge-sky">${escapeHtml(fCyc)}</span>
+                  <span style="font-size:12px;font-weight:700;color:#fff;">${items.length} item(ns)</span>
+                  <span class="kpi-sub">Próp: ${fmtBRL(mOwn)} • Fam: ${fmtBRL(mFam)}</span>
+                </div>
+                <strong class="text-white" style="font-size:13px;">${fmtBRL(mTot)}</strong>
+              </summary>
+              <div class="stack-sm" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+                ${items.map(t => {
+                  const isFam = t.responsavel && t.responsavel.startsWith('Familiar:');
+                  const isProj = Boolean(t.projetado);
+                  return `
+                    <div class="fixed-row" style="padding:8px 10px;">
+                      <div style="min-width:0;flex:1;">
+                        <div style="font-size:12px;font-weight:700;color:#fff;">${escapeHtml(t.descricao)}</div>
+                        <div class="kpi-sub">${fmtDateBR(t.data)} • ${escapeHtml(t.parcela || 'À vista')}</div>
+                        <div class="flex-row" style="margin-top:4px;">
+                          <span class="badge ${isProj ? 'badge-purple' : 'badge-sky'}">${isProj ? 'Projetada' : 'Lançada'}</span>
+                          <span class="badge ${isFam ? 'badge-amber' : 'badge-emerald'}">${escapeHtml(t.responsavel)}</span>
+                        </div>
+                      </div>
+                      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+                        <strong class="${isFam ? 'text-amber' : 'text-white'}" style="font-size:13px;">${fmtBRL(t.valor)}</strong>
+                        <div class="flex-row">
+                          <button type="button" onclick="openTxModal(${Number(t.id)})" class="btn btn-outline-sky btn-sm">Editar</button>
+                          <button type="button" onclick="deleteTx(${Number(t.id)})" class="btn btn-outline-rose btn-sm">✕</button>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </details>
+          `;
+        }).join('') : `<div class="kpi-sub" style="padding:14px;text-align:center;">Não há faturas futuras comprometidas para ${escapeHtml(selectedCardTab)}.</div>`);
       }
 
       window.toggleSidebar = function () {
@@ -2825,30 +3113,21 @@
 
         const cashNoReimb = s.freeBalance - s.familyPending;
         const cashValEl = $('kpi-cash-no-reimb');
-        const cashSubEl = $('kpi-cash-no-reimb-sub');
-        const cashBoxEl = $('kpi-cash-risk-box');
+        const cashBadgeEl = $('kpi-cash-no-reimb-badge');
         if (cashValEl) {
           cashValEl.textContent = fmtBRL(cashNoReimb);
           cashValEl.className = cashNoReimb < 0 ? 'text-rose' : (cashNoReimb < 200 ? 'text-amber' : 'text-emerald');
         }
-        if (cashSubEl) {
-          if (s.familyPending <= 0) {
-            cashSubEl.textContent = 'Sem reembolsos de familiares pendentes no ciclo';
-          } else if (cashNoReimb < 0) {
-            cashSubEl.textContent = `Risco de caixa se familiar atrasar (Pend.: ${fmtBRL(s.familyPending)})`;
-          } else if (cashNoReimb < 200) {
-            cashSubEl.textContent = `Abaixo da meta de R$ 200 de Emergências (Pend.: ${fmtBRL(s.familyPending)})`;
-          } else {
-            cashSubEl.textContent = `Margem segura mesmo com atraso (Pend.: ${fmtBRL(s.familyPending)})`;
-          }
-        }
-        if (cashBoxEl) {
+        if (cashBadgeEl) {
           if (cashNoReimb < 0) {
-            cashBoxEl.style.borderColor = 'var(--rose-border)';
-          } else if (cashNoReimb < 200 && s.familyPending > 0) {
-            cashBoxEl.style.borderColor = 'var(--amber-border)';
+            cashBadgeEl.className = 'badge badge-rose';
+            cashBadgeEl.textContent = 'Risco de caixa se familiar atrasar';
+          } else if (cashNoReimb < 200) {
+            cashBadgeEl.className = 'badge badge-amber';
+            cashBadgeEl.textContent = 'Abaixo da meta R$ 200';
           } else {
-            cashBoxEl.style.borderColor = 'var(--border-strong)';
+            cashBadgeEl.className = 'badge badge-emerald';
+            cashBadgeEl.textContent = 'Margem segura';
           }
         }
 
@@ -2882,7 +3161,7 @@
           <span class="legend-item"><span class="legend-dot" style="background:var(--emerald);"></span>Livre <strong>${pFree.toFixed(0)}%</strong></span>
         `);
 
-        // Bloco 2: 4 Cartões Principais
+        // Bloco 2: 4 Cartões Principais (layout compacto e padronizado)
         setText('kpi-income', fmtBRL(s.incomeTotal));
         setText('kpi-income-sub', `Base ${fmtBRL(s.inc.base)} + Extra ${fmtBRL(s.inc.extra)}`);
 
@@ -2893,12 +3172,32 @@
         setText('kpi-fixed-sub', `Pago: ${fmtBRL(s.fixedPaid)} • Pend.: ${fmtBRL(s.fixedPendingVal)}`);
 
         setText('kpi-debit-total', fmtBRL(s.ownDebitTotal));
-        setText('kpi-debit-sub', `${s.ownDebitCount} lançamento(s) no ciclo`);
         renderTrendBadge('kpi-debit-trend', s.ownDebitTotal, prevS ? prevS.ownDebitTotal : 0, prevCyc, false);
+        const debitPct = (s.ownDebitTotal / DEBIT_CEILING) * 100;
+        const debitBar = $('kpi-debit-ceiling-bar');
+        const debitCard = $('kpi-debit-card');
+        if (debitBar) {
+          debitBar.style.width = `${Math.min(100, Math.round(debitPct))}%`;
+          debitBar.style.background = debitPct > 100 ? 'var(--rose)' : (debitPct >= 80 ? 'var(--amber)' : 'var(--emerald)');
+        }
+        if (debitCard) {
+          debitCard.style.borderColor = debitPct > 100 ? 'var(--rose-border)' : (debitPct >= 80 ? 'var(--amber-border)' : 'var(--emerald-border)');
+        }
+        setText('kpi-debit-sub', `Teto R$ 1.300 (${debitPct.toFixed(0)}%) • ${s.ownDebitCount} lanç.`);
 
         setText('kpi-credit-total', fmtBRL(s.ownCardsTotal));
-        setText('kpi-credit-sub', `Total Faturas (c/ Fam.): ${fmtBRL(s.allCardsTotal)}`);
         renderTrendBadge('kpi-credit-trend', s.ownCardsTotal, prevS ? prevS.ownCardsTotal : 0, prevCyc, false);
+        const creditPct = (s.ownCardsTotal / CREDIT_OWN_CEILING) * 100;
+        const creditBar = $('kpi-credit-ceiling-bar');
+        const creditCard = $('kpi-credit-card');
+        if (creditBar) {
+          creditBar.style.width = `${Math.min(100, Math.round(creditPct))}%`;
+          creditBar.style.background = creditPct > 100 ? 'var(--rose)' : (creditPct >= 80 ? 'var(--amber)' : 'var(--emerald)');
+        }
+        if (creditCard) {
+          creditCard.style.borderColor = creditPct > 100 ? 'var(--rose-border)' : (creditPct >= 80 ? 'var(--amber-border)' : 'var(--emerald-border)');
+        }
+        setText('kpi-credit-sub', `Teto R$ 2.650 (${creditPct.toFixed(0)}%) • Faturas: ${fmtBRL(s.allCardsTotal)}`);
 
         // Bloco 3: Radar de Pendências
         const famEl = $('radar-family-pending');
@@ -3375,17 +3674,43 @@
       // ==================== RENDER: FAMILIARES ====================
       function renderFamily() {
         const cyc = state.currentCycle, s = getCycleSummary(cyc), grouped = {};
-        s.familyTxs.forEach(t => {
+        const baseCards = ['Mercado Pago', 'Inter', 'Nubank'];
+        const extraCards = [...new Set(s.familyTxs.map(t => t.cartao).filter(c => c && !baseCards.includes(c)))];
+        const cardOptions = baseCards.concat(extraCards);
+        if (familyCardFilter !== 'ALL' && !cardOptions.includes(familyCardFilter)) familyCardFilter = 'ALL';
+        const filt = familyCardFilter;
+        const cardBadge = { 'Mercado Pago': 'badge-sky', 'Inter': 'badge-amber', 'Nubank': 'badge-purple' };
+
+        // Filtro por cartão (Todos + um botão por cartão)
+        setHTML('family-card-filter-group', [{ key: 'ALL', label: 'Todos' }].concat(cardOptions.map(c => ({ key: c, label: c }))).map(o => {
+          const n = o.key === 'ALL' ? s.familyTxs.length : s.familyTxs.filter(t => t.cartao === o.key).length;
+          return `<button type="button" onclick="setFamilyCardFilter(decodeURIComponent('${encodeURIComponent(o.key)}'))" class="btn btn-sm ${o.key === filt ? 'btn-emerald' : 'btn-slate'}">${escapeHtml(o.label)} (${n})</button>`;
+        }).join(''));
+        const noteEl = $('family-filter-note');
+        if (noteEl) {
+          noteEl.textContent = `Mostrando só o cartão ${filt}. O status de pagamento vale para a pessoa, em todos os cartões.`;
+          noteEl.classList.toggle('hidden', filt === 'ALL');
+        }
+
+        const famTxs = filt === 'ALL' ? s.familyTxs : s.familyTxs.filter(t => t.cartao === filt);
+        famTxs.forEach(t => {
           const p = t.responsavel.replace('Familiar:', '').trim();
           if (!grouped[p]) grouped[p] = [];
           grouped[p].push(t);
         });
         const names = Object.keys(grouped).sort();
-        setText('family-summary-badge', `A Receber: ${fmtBRL(s.familyPending)}`);
+        const pendingFiltered = names.reduce((acc, p) =>
+          state.familyPaid[`${cyc}|${p}`] ? acc : acc + grouped[p].reduce((a, b) => a + Number(b.valor || 0), 0), 0);
+        const pendingShown = filt === 'ALL' ? s.familyPending : pendingFiltered;
+        setText('family-summary-badge', filt === 'ALL' ? `A Receber: ${fmtBRL(pendingShown)}` : `A Receber (${filt}): ${fmtBRL(pendingShown)}`);
         setHTML('family-cards-grid', names.length ? names.map(person => {
           const items = grouped[person], tot = items.reduce((a, b) => a + Number(b.valor || 0), 0);
           const isPaid = Boolean(state.familyPaid[`${cyc}|${person}`]);
           const encPerson = encodeURIComponent(person);
+          const byCard = {};
+          items.forEach(i => { byCard[i.cartao] = (byCard[i.cartao] || 0) + Number(i.valor || 0); });
+          const cardChips = Object.entries(byCard).sort((a, b) => b[1] - a[1]).map(([c, v]) =>
+            `<span class="badge ${cardBadge[c] || 'badge-slate'}">${escapeHtml(c)} ${fmtBRL(v)}</span>`).join('');
           return `
             <div class="card card-compact stack-sm" style="${isPaid ? 'border-color:var(--emerald-border);background:rgba(16,185,129,0.06);' : 'background:var(--bg);'}">
               <div class="flex-between">
@@ -3398,10 +3723,11 @@
                   <span class="${isPaid ? 'text-emerald' : 'text-amber'}" style="font-size:10px;font-weight:700;">${isPaid ? 'Pago' : 'Pendente'}</span>
                 </div>
               </div>
+              <div class="flex-row">${cardChips}</div>
               <details class="auth-details" style="padding:8px 10px;">
                 <summary style="font-size:11px;">Ver detalhamento (${items.length})</summary>
                 <div class="stack-sm" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;">
-                  ${items.map(i => `<div class="flex-between"><span class="truncate">${escapeHtml(i.descricao)}</span><strong>${fmtBRL(i.valor)}</strong></div>`).join('')}
+                  ${items.map(i => `<div class="flex-between"><span class="truncate">${escapeHtml(i.descricao)}${filt === 'ALL' ? ` <span class="text-muted">• ${escapeHtml(i.cartao)}</span>` : ''}</span><strong>${fmtBRL(i.valor)}</strong></div>`).join('')}
                 </div>
               </details>
               <div class="flex-row">
@@ -3412,8 +3738,13 @@
               </div>
             </div>
           `;
-        }).join('') : '<div class="kpi-sub" style="padding:16px;text-align:center;">Nenhum gasto de familiares neste ciclo.</div>');
+        }).join('') : `<div class="kpi-sub" style="padding:16px;text-align:center;">${filt === 'ALL' ? 'Nenhum gasto de familiares neste ciclo.' : `Nenhum gasto de familiares no cartão ${escapeHtml(filt)} neste ciclo.`}</div>`);
       }
+
+      window.setFamilyCardFilter = function (card) {
+        familyCardFilter = card || 'ALL';
+        renderFamily();
+      };
 
       window.toggleFamilyPaid = function (person) {
         const key = `${state.currentCycle}|${person}`;
@@ -3422,9 +3753,10 @@
       };
       window.copyFamilyWhatsApp = function (person) {
         const cyc = state.currentCycle;
-        const items = state.txs.filter(t => t.competencia === cyc && t.responsavel === `Familiar: ${person}`);
+        const items = state.txs.filter(t => t.competencia === cyc && t.responsavel === `Familiar: ${person}` && (familyCardFilter === 'ALL' || t.cartao === familyCardFilter));
         const tot = items.reduce((a, b) => a + Number(b.valor || 0), 0);
-        const msg = [`Olá ${person}! Segue o resumo do cartão (${cyc}):`, ...items.map(i => `• ${i.descricao}: ${fmtBRL(i.valor)}`), `*Total: ${fmtBRL(tot)}*`].join('\n');
+        const cardLabel = familyCardFilter === 'ALL' ? 'do cartão' : `do cartão ${familyCardFilter}`;
+        const msg = [`Olá ${person}! Segue o resumo ${cardLabel} (${cyc}):`, ...items.map(i => `• ${i.descricao}: ${fmtBRL(i.valor)}`), `*Total: ${fmtBRL(tot)}*`].join('\n');
         const ta = document.createElement('textarea');
         ta.value = msg; document.body.appendChild(ta); ta.select();
         try { document.execCommand('copy'); window.showToast(`Cobrança de ${person} copiada!`, 'emerald'); } catch (e) {}
@@ -3636,6 +3968,7 @@
         if ($('tx-scope-select')) $('tx-scope-select').value = state.txScope || 'cycle';
         renderSummary();
         window.renderTransactions();
+        renderCardsTab();
         renderFixed();
         renderFamily();
         renderInvestmentsAndKayla();
